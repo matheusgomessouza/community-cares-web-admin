@@ -101,7 +101,11 @@ export default function ResetPasswordFormComponent() {
 	if (done) {
 		return (
 			<>
-				<AuthHeader title={t("doneTitle")} body={<span role="status">{t("doneBody")}</span>} />
+				<AuthHeader
+					title={t("doneTitle")}
+					body={<span role="status">{t("doneBody")}</span>}
+					focusOnMount
+				/>
 				<Link href="/" className={buttonClasses("primary", "md", fullButton)}>
 					{t("signIn")}
 				</Link>
@@ -113,10 +117,15 @@ export default function ResetPasswordFormComponent() {
 
 	if (validation.isLoading) {
 		return (
-			<p role="status" className="flex items-center gap-2 font-sans text-body text-fg-secondary">
-				<Loader2 aria-hidden="true" size={18} className="animate-spin" />
-				{t("checking")}
-			</p>
+			<AuthHeader
+				title={t("title")}
+				body={
+					<span role="status" className="inline-flex items-center gap-2">
+						<Loader2 aria-hidden="true" size={18} className="animate-spin" />
+						{t("checking")}
+					</span>
+				}
+			/>
 		);
 	}
 

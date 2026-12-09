@@ -51,7 +51,7 @@ Tailwind class. Do not write a hex value in a component.
 |---|---|
 | Auth shell | `src/components/Auth/AuthShell.tsx`. Brand panel and card from `lg`; top bar and no card below `lg`. |
 | Admin header | `src/components/Admin/AdminHeader.tsx`. 64 px. Logo, "Admin" badge, "Fila de validação" from `md`, language switcher. |
-| Auth card | `surface-raised`, `line` border, `rounded-lg`, 32 px padding. Title 28 px bold, body text in `fg-secondary`. |
+| Auth card | `surface-raised`, `line` border, `rounded-lg`, 40 px padding. Title 28 px bold, body text in `fg-secondary`. |
 | Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
 | Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |
 | Detail panel | Photo (200 px high) or a placeholder, name, type badge, address, contact, coordinates with a map link, the 3 checks of "Antes de aprovar", then "Rejeitar" and "Aprovar". The photo loads only from an https URL on `amazonaws.com`. |
@@ -62,7 +62,15 @@ Tailwind class. Do not write a hex value in a component.
 
 - The target is WCAG 2.2 AA.
 - Every interactive element shows a 2 px focus ring in `line-focus`, with a
-  2 px offset.
+  2 px offset. 2 exceptions: the row buttons of the queue draw the ring inside
+  the button (-2 px), because the table clips the overflow; the language
+  switcher uses 1 px, because its track is 3 px wide.
+- A button that waits for a request uses `aria-disabled`, not `disabled`. A
+  disabled button drops the keyboard focus to the page body.
+- A screen that replaces a form after an action (e-mail sent, password
+  changed) moves the focus to its `h1`.
+- The language switcher keeps the query string, because the reset link
+  carries its token there.
 - The reject dialog is a modal dialog. Opening moves the focus to
   "Cancelar", because the other action cannot be undone. Tab stays inside the
   dialog. Escape and "Cancelar" close it and return the focus to the button

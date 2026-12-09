@@ -20,8 +20,8 @@ describe("AuthShell", () => {
     // 1 switcher for the top bar below lg and 1 for the form area from lg.
     const switchers = screen.getAllByRole("group", { name: "Idioma" });
     expect(switchers).toHaveLength(2);
-    expect(within(switchers[0]).getByRole("link", { name: "English" })).toHaveAttribute("href", "/en/");
-    expect(within(switchers[0]).getByRole("link", { name: "Português (BR)" })).toHaveAttribute("aria-current", "true");
+    expect(within(switchers[0]).getByRole("link", { name: "EN — English" })).toHaveAttribute("href", "/en/");
+    expect(within(switchers[0]).getByRole("link", { name: "PT — Português (BR)" })).toHaveAttribute("aria-current", "true");
   });
 
   it("shows the English brand text", () => {

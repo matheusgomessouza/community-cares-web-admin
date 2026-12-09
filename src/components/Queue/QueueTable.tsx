@@ -5,8 +5,10 @@ import * as interfaces from "@/types/interfaces";
 import { TypeBadge } from "./TypeBadge";
 
 const iconButton =
-  "flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-fast hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-line-focus disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-fast hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-line-focus aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
+// The approve and reject buttons use aria-disabled, not disabled: a disabled
+// button drops the keyboard focus to the page body while the request runs.
 const headCell = "h-11 px-4 text-left font-sans text-[11px] font-bold tracking-[0.8px] text-fg-secondary";
 
 type Props = {
@@ -70,8 +72,8 @@ export function QueueTable({ locations, selectedId, busy, onView, onApprove, onR
                     <button
                       type="button"
                       aria-label={t("approveRow", { name: location.name })}
-                      disabled={busy}
-                      onClick={() => onApprove(location)}
+                      aria-disabled={busy}
+                      onClick={() => !busy && onApprove(location)}
                       className={`${iconButton} hidden text-fg-secondary sm:flex`}
                     >
                       <Check aria-hidden="true" size={18} />
@@ -79,8 +81,8 @@ export function QueueTable({ locations, selectedId, busy, onView, onApprove, onR
                     <button
                       type="button"
                       aria-label={t("rejectRow", { name: location.name })}
-                      disabled={busy}
-                      onClick={() => onReject(location)}
+                      aria-disabled={busy}
+                      onClick={() => !busy && onReject(location)}
                       className={`${iconButton} hidden text-status-danger sm:flex`}
                     >
                       <X aria-hidden="true" size={18} />

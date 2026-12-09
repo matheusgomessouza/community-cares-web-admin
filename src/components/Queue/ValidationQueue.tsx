@@ -64,7 +64,11 @@ export default function ValidationQueue() {
     },
     onSuccess: (_response, location) => {
       toast.success(t("toast.approved", { name: location.name }));
-      queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
+      // The approved row leaves the page, so the focus goes to the title.
+      titleRef.current?.focus();
+      // Returning the promise keeps the mutation pending until the queue
+      // reloads, so a second click cannot approve the same location again.
+      return queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
     },
     onError: (error, location) => {
       console.error("Unable to perform request, please try again", error);
@@ -84,7 +88,7 @@ export default function ValidationQueue() {
       setRejecting(null);
       // The row and its reject button leave the page, so the focus goes to the title.
       titleRef.current?.focus();
-      queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
+      return queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
     },
     onError: (error, location) => {
       console.error("Unable to perform request, please try again", error);
