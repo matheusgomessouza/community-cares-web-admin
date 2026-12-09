@@ -1,0 +1,103 @@
+# Design
+
+This file is the visual source of truth for `community-cares-web-admin`. Read
+it before you change a page, a component or a style. The owner approved it on
+2026-12-09.
+
+## Source
+
+- The design file is `design/community-cares.pen` in the `transaction-manager`
+  repository. Open it in Pencil (pen.dev).
+- Page `01 Foundations` holds the tokens. Page `02 Components` holds the
+  components (`C09 Admin Table`, `C12 App Shells`, `C13 Admin`). Page
+  `04 Admin app` holds the screens of this application.
+- If the code and the design file disagree, the design file wins. Two
+  exceptions apply: accessibility rules and verified facts (see
+  [Content](#content)).
+- The public site uses the same tokens. Its `DESIGN.md` in
+  `community-cares-web` has the full token and contrast tables. Keep the 2
+  files in step when a token changes.
+
+## Tokens
+
+`tailwind.config.ts` holds the token values, with the same class names as the
+public site: `surface-*`, `line*`, `fg*`, `action*`, `status-*`, `brand-*`,
+`neutral-*`, `font-brand` (Shrikhand) and `font-sans` (Montserrat). Use the
+Tailwind class. Do not write a hex value in a component.
+
+- Text sizes: `text-h1` 30/36, `text-h2` 24/29, `text-h3` 20/26, `text-body`
+  16/24, `text-small` 14/21, `text-caption` 12/18. Screen titles use 28 px
+  bold, as the design file shows.
+- Line heights are whole pixels.
+- Radius: `rounded-sm` 8 px, `rounded-md` 12 px, `rounded-lg` 16 px.
+- The shadcn variables (`--primary`, `--border` and the others) and the legacy
+  `orange` and `gray` colors leave the code when the last screen moves to the
+  tokens.
+
+## Layout
+
+| Screen group | 360 px | 768 px | 1440 px |
+|---|---|---|---|
+| Sign in, create account, password screens | Top bar (56 px) with the logo, then 1 column with 20 px side padding. | As 360 px, content width 440 px, centered. | Brand panel of 560 px on the left (`surface-brand-tint`), form card of 440 px centered on the right. |
+| Validation queue | 1 column. The detail panel sits below the table. | Header, then the table, then the detail panel at full width. | Header, then the table and a detail panel of 440 px side by side. |
+
+- No screen scrolls horizontally at 320, 360, 768, 1024 or 1440 px. On narrow
+  screens, the table becomes a list of rows.
+
+## Components
+
+| Component | Rule |
+|---|---|
+| Auth shell | `src/components/Auth/AuthShell.tsx`. Brand panel and card from `lg`; top bar and no card below `lg`. |
+| Admin header | 64 px. Logo, "Admin" badge, current screen name. |
+| Auth card | `surface-raised`, `line` border, `rounded-lg`, 32 px padding. Title 28 px bold, body text in `fg-secondary`. |
+| Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
+| Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |
+| Detail panel | Photo (200 px high) or a placeholder, name, type badge, address, contact, coordinates with a map link, the 3 checks of "Antes de aprovar", then "Rejeitar" and "Aprovar". |
+| Reject dialog | Modal dialog. Title "Rejeitar este local?", the name of the location, "Cancelar" and "Rejeitar local". The delete cannot be undone. |
+| Queue states | Loading, empty and error each replace the table. The error state has "Tentar de novo". |
+
+## Interaction and accessibility
+
+- The target is WCAG 2.2 AA.
+- Every interactive element shows a 2 px focus ring in `line-focus`, with a
+  2 px offset.
+- The reject dialog is a modal dialog. Opening moves the focus into the
+  dialog. Escape and "Cancelar" close it and return the focus to the button
+  that opened it.
+- A row selection updates the detail panel. The row is a button, so a keyboard
+  user can select it.
+- Toasts and form messages use `role="status"` or `role="alert"`.
+- Each screen has one `h1`.
+
+## Language
+
+- The admin has 2 locales, as the public site: `pt-BR` (default, no URL
+  prefix) and `en` (prefix `/en`). The owner decided this on 2026-12-09.
+  `src/i18n/routing.ts` defines them.
+- The design file has only pt-BR admin screens. The English text follows the
+  public site's English terms.
+- Every visible text is in `messages/pt-BR.json` and `messages/en.json`. Both
+  files have the same keys; `src/i18n/messages.test.ts` checks this.
+- A Zod message is a key of the `Validation` namespace. The form translates
+  the key.
+- Use `Link` and `useRouter` from `@/i18n/navigation`, so that links keep the
+  locale.
+
+## Content
+
+Write only facts that the code, the API or the SOT confirms. The design file
+shows data that the API does not store. The code leaves it out:
+
+- the "Recebido" date column and "Enviado por <name> em <date>": the
+  `PendingLocations` table has no date and no author;
+- the administrator name and avatar in the header: the admin app has no
+  endpoint for the current administrator;
+- "Blumenau / SC" in the address and in the brand panel footer;
+- "o link chega em alguns minutos" on the e-mail sent screen: nothing measures
+  the delivery time.
+
+The owner asked for the layout only. These functions of the design file wait
+for a separate decision: search by name or district, the type filter, the
+density switch, pagination, "Sair", and "Enviar de novo" on the e-mail sent
+screen. "Atualizar fila" stays: it only fetches the queue again.
