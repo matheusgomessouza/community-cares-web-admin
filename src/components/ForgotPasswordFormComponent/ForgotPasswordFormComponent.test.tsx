@@ -1,13 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
 
+import { renderWithIntl } from "@/test/intl";
 import ForgotPasswordFormComponent from "./ForgotPasswordFormComponent";
 
 jest.mock("axios");
+jest.mock("@/i18n/navigation", () => require("@/i18n/__mocks__/navigation"));
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 
-function renderComponent() {
+function renderComponent(locale: "pt-BR" | "en" = "en") {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false },
@@ -15,11 +17,17 @@ function renderComponent() {
 		},
 	});
 
-	return render(
+	return renderWithIntl(
 		<QueryClientProvider client={queryClient}>
 			<ForgotPasswordFormComponent />
 		</QueryClientProvider>,
+		{ locale },
 	);
+}
+
+function submit(email: string) {
+	fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
+	fireEvent.click(screen.getByRole("button", { name: "Send link" }));
 }
 
 describe("ForgotPasswordFormComponent", () => {
@@ -29,53 +37,48 @@ describe("ForgotPasswordFormComponent", () => {
 
 	it("shows a validation error for an invalid email", async () => {
 		renderComponent();
+		submit("not-an-email");
 
-		fireEvent.change(screen.getByLabelText(/email/i), {
-			target: { value: "not-an-email" },
-		});
-		fireEvent.click(
-			screen.getByRole("button", { name: /send reset link/i }),
-		);
-
-		expect(
-			await screen.findByText("Invalid email address"),
-		).toBeInTheDocument();
+		expect(await screen.findByText("Invalid email address")).toBeInTheDocument();
 		expect(mockedAxios.post).not.toHaveBeenCalled();
 	});
 
-	it("shows the generic message after a successful request", async () => {
+	it("shows the check your email screen after the request", async () => {
 		mockedAxios.post.mockResolvedValue({ status: 202, data: {} });
 		renderComponent();
+		submit(" Admin@Example.org ");
 
-		fireEvent.change(screen.getByLabelText(/email/i), {
-			target: { value: "Admin@Example.com" },
-		});
-		fireEvent.click(
-			screen.getByRole("button", { name: /send reset link/i }),
-		);
-
-		expect(await screen.findByRole("status")).toHaveTextContent(
-			"If an account exists for this email, a reset link has been sent.",
-		);
+		expect(await screen.findByRole("heading", { level: 1, name: "Check your email" })).toBeInTheDocument();
+		expect(screen.getByRole("status")).toHaveTextContent("If the email admin@example.org has an account");
 		expect(mockedAxios.post).toHaveBeenCalledWith(
 			expect.stringContaining("/admin-users/password-reset/request"),
-			{ email: "admin@example.com" },
+			{ email: "admin@example.org" },
 		);
+		expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/");
 	});
 
-	it("shows a rate limit message when the API returns 429", async () => {
+	it("returns to the form with the email after send again", async () => {
+		mockedAxios.post.mockResolvedValue({ status: 202, data: {} });
+		renderComponent();
+		submit("admin@example.org");
+
+		fireEvent.click(await screen.findByRole("button", { name: "Send again" }));
+
+		expect(screen.getByLabelText("Email")).toHaveValue("admin@example.org");
+	});
+
+	it("shows the rate limit message", async () => {
 		mockedAxios.post.mockRejectedValue({ response: { status: 429 } });
 		renderComponent();
+		submit("admin@example.org");
 
-		fireEvent.change(screen.getByLabelText(/email/i), {
-			target: { value: "admin@example.com" },
-		});
-		fireEvent.click(
-			screen.getByRole("button", { name: /send reset link/i }),
-		);
+		expect(await screen.findByRole("alert")).toHaveTextContent("Too many attempts. Try again in a few minutes.");
+	});
 
-		expect(await screen.findByRole("alert")).toHaveTextContent(
-			"Too many attempts. Try again in a few minutes.",
-		);
+	it("shows the Portuguese text", () => {
+		renderComponent("pt-BR");
+
+		expect(screen.getByRole("heading", { level: 1, name: "Esqueci a senha" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Enviar link" })).toBeInTheDocument();
 	});
 });

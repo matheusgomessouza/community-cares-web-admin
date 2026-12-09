@@ -1,13 +1,16 @@
 import { z, ZodType } from "zod";
 
+// Each message is a key of the "Validation" namespace in messages/*.json. The
+// form translates the key, so the schema stays free of language.
+
 export interface SignInProps {
   username: string;
   password: string;
 }
 
 export const SignInSchema: ZodType<SignInProps> = z.object({
-  username: z.string().min(1, { message: "Required field" }),
-  password: z.string().min(1, { message: "Required field" }),
+  username: z.string().min(1, { message: "required" }),
+  password: z.string().min(1, { message: "required" }),
 });
 
 export interface SignUpProps {
@@ -20,17 +23,17 @@ export interface SignUpProps {
 
 export const SignUpSchema: ZodType<SignUpProps> = z
   .object({
-    name: z.string().min(1, { message: "Required field" }),
-    username: z.string().min(1, { message: "Required field" }),
+    name: z.string().min(1, { message: "required" }),
+    username: z.string().min(1, { message: "required" }),
     email: z
       .string()
-      .min(1, { message: "Required field" })
-      .email({ message: "Invalid email address" }),
-    password: z.string().min(1, { message: "Required field" }),
-    confirmPassword: z.string().min(1, { message: "Required field" }),
+      .min(1, { message: "required" })
+      .email({ message: "invalidEmail" }),
+    password: z.string().min(1, { message: "required" }),
+    confirmPassword: z.string().min(1, { message: "required" }),
   })
   .refine((data) => data.confirmPassword === data.password, {
-    message: "Passwords don't match",
+    message: "passwordsMismatch",
     path: ["confirmPassword"],
   });
 
@@ -41,8 +44,8 @@ export interface ForgotPasswordProps {
 export const ForgotPasswordSchema: ZodType<ForgotPasswordProps> = z.object({
   email: z
     .string()
-    .min(1, { message: "Required field" })
-    .email({ message: "Invalid email address" }),
+    .min(1, { message: "required" })
+    .email({ message: "invalidEmail" }),
 });
 
 export interface ResetPasswordProps {
@@ -54,12 +57,12 @@ export const ResetPasswordSchema: ZodType<ResetPasswordProps> = z
   .object({
     password: z
       .string()
-      .min(8, { message: "Use at least 8 characters" })
-      .max(128, { message: "Use at most 128 characters" }),
-    confirmPassword: z.string().min(1, { message: "Required field" }),
+      .min(8, { message: "passwordMin" })
+      .max(128, { message: "passwordMax" }),
+    confirmPassword: z.string().min(1, { message: "required" }),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: "passwordsMismatch",
     path: ["confirmPassword"],
   });
 

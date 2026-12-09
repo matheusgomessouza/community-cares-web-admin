@@ -1,13 +1,19 @@
 "use client";
 
 import axios, { type AxiosError } from "axios";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
+import { AuthHeader } from "@/components/Auth/AuthShell";
+import { TextField } from "@/components/Auth/TextField";
+import { textLinkClasses } from "@/components/Auth/textLinkClasses";
+import { buttonClasses } from "@/components/Site/buttonClasses";
+import { Link } from "@/i18n/navigation";
 import * as interfaces from "@/types/interfaces";
 
 type ValidationResponse = {
@@ -15,24 +21,32 @@ type ValidationResponse = {
 	expiresAt: string;
 };
 
+const fullButton = "h-12 w-full text-[15px]";
+
 function InvalidLink() {
+	const t = useTranslations("ResetPassword");
 	return (
-		<section className="flex flex-col items-center gap-4">
-			<p role="alert" className="text-red-600 text-sm font-bold">
-				This link is invalid or expired.
-			</p>
-			<Link href="/forgot-password" className="text-orange font-bold">
-				<u>Request a new link</u>
+		<>
+			<AuthHeader title={t("invalidTitle")} body={t("invalidBody")} />
+			<Link href="/forgot-password" className={buttonClasses("primary", "md", fullButton)}>
+				{t("requestNew")}
 			</Link>
-		</section>
+			<p className="text-center">
+				<Link href="/" className={textLinkClasses}>
+					{t("back")}
+				</Link>
+			</p>
+		</>
 	);
 }
 
 export default function ResetPasswordFormComponent() {
+	const t = useTranslations("ResetPassword");
+	const tv = useTranslations("Validation");
 	const searchParams = useSearchParams();
 	const token = searchParams.get("token") ?? "";
-	const router = useRouter();
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const [done, setDone] = useState(false);
 
 	const validation = useQuery<ValidationResponse>({
 		queryKey: ["password-reset-token", token],
@@ -64,17 +78,17 @@ export default function ResetPasswordFormComponent() {
 			);
 		},
 		onSuccess: () => {
-			router.replace("/");
+			setDone(true);
 		},
 		onError: (error) => {
 			const status = (error as AxiosError)?.response?.status;
 
 			setFeedback(
 				status === 429
-					? "Too many attempts. Try again in a few minutes."
+					? t("tooMany")
 					: status === 400
-						? "This link is invalid or expired."
-						: "Unable to reset the password. Try again.",
+						? t("invalid")
+						: t("failed"),
 			);
 		},
 	});
@@ -84,10 +98,26 @@ export default function ResetPasswordFormComponent() {
 		resetMutation.mutate(data);
 	};
 
+	if (done) {
+		return (
+			<>
+				<AuthHeader title={t("doneTitle")} body={<span role="status">{t("doneBody")}</span>} />
+				<Link href="/" className={buttonClasses("primary", "md", fullButton)}>
+					{t("signIn")}
+				</Link>
+			</>
+		);
+	}
+
 	if (!token) return <InvalidLink />;
 
 	if (validation.isLoading) {
-		return <p className="text-gray text-sm">Checking your link...</p>;
+		return (
+			<p role="status" className="flex items-center gap-2 font-sans text-body text-fg-secondary">
+				<Loader2 aria-hidden="true" size={18} className="animate-spin" />
+				{t("checking")}
+			</p>
+		);
 	}
 
 	if (validation.isError || !validation.data?.valid) {
@@ -95,65 +125,46 @@ export default function ResetPasswordFormComponent() {
 	}
 
 	return (
-		<form
-			onSubmit={handleSubmit(onSubmit)}
-			className="flex flex-col"
-			noValidate
-		>
-			<label htmlFor="new-password" className="text-orange mb-2">
-				New password
-			</label>
-			<input
-				id="new-password"
-				type="password"
-				autoComplete="new-password"
-				{...register("password")}
-				className={
-					errors.password
-						? "px-2 border-solid border-2 h-10 rounded-lg min-w-60 border-rose-500 focus-visible:outline-red-500"
-						: "px-2 border-solid border-2 h-10 border-gray rounded-lg min-w-60 outline-orange"
-				}
-			/>
-			{errors.password && (
-				<span className="font-sans font-bold text-red-500">
-					{errors.password.message}
-				</span>
-			)}
-			<label htmlFor="confirm-password" className="text-orange mt-4 mb-2">
-				Confirm password
-			</label>
-			<input
-				id="confirm-password"
-				type="password"
-				autoComplete="new-password"
-				{...register("confirmPassword")}
-				className={
-					errors.confirmPassword
-						? "px-2 border-solid border-2 h-10 rounded-lg min-w-60 border-rose-500 focus-visible:outline-red-500"
-						: "px-2 border-solid border-2 h-10 border-gray rounded-lg min-w-60 outline-orange"
-				}
-			/>
-			{errors.confirmPassword && (
-				<span className="font-sans font-bold text-red-500">
-					{errors.confirmPassword.message}
-				</span>
-			)}
-			{feedback && (
-				<p role="alert" className="text-red-600 text-sm mt-3">
-					{feedback}
-				</p>
-			)}
-			<button
-				type="submit"
-				className="bg-orange h-10 rounded-lg mt-8 disabled:opacity-75"
-				disabled={resetMutation.isPending}
-			>
-				<span className="font-bold font text-white">
-					{resetMutation.isPending
-						? "Saving..."
-						: "Set new password"}
-				</span>
-			</button>
-		</form>
+		<>
+			<AuthHeader title={t("title")} body={t("body")} />
+			<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+				<TextField
+					id="new-password"
+					type="password"
+					autoComplete="new-password"
+					label={t("password")}
+					hint={t("passwordHint")}
+					error={errors.password?.message && tv(errors.password.message)}
+					{...register("password")}
+				/>
+				<TextField
+					id="confirm-password"
+					type="password"
+					autoComplete="new-password"
+					label={t("confirmPassword")}
+					error={errors.confirmPassword?.message && tv(errors.confirmPassword.message)}
+					{...register("confirmPassword")}
+				/>
+				{feedback && (
+					<p role="alert" className="font-sans text-small font-semibold text-status-danger">
+						{feedback}
+					</p>
+				)}
+				<button
+					type="submit"
+					className={buttonClasses("primary", "md", `${fullButton} disabled:cursor-wait disabled:opacity-70`)}
+					disabled={resetMutation.isPending}
+				>
+					{resetMutation.isPending ? (
+						<>
+							<Loader2 aria-hidden="true" size={18} className="animate-spin" />
+							{t("submitting")}
+						</>
+					) : (
+						t("submit")
+					)}
+				</button>
+			</form>
+		</>
 	);
 }

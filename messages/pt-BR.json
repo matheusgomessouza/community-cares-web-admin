@@ -1,0 +1,93 @@
+{
+  "Metadata": {
+    "title": "Community Cares Admin",
+    "description": "Painel de validação dos locais enviados ao Community Cares."
+  },
+  "Language": {
+    "label": "Idioma",
+    "pt-BR": "Português (BR)",
+    "en": "English",
+    "short": {
+      "pt-BR": "PT",
+      "en": "EN"
+    }
+  },
+  "Brand": {
+    "eyebrow": "Painel de validação",
+    "heading": "Cada local conferido ajuda alguém a chegar.",
+    "body": "Os administradores conferem endereço, contato e foto antes de o local aparecer no app."
+  },
+  "Validation": {
+    "required": "Campo obrigatório",
+    "invalidEmail": "E-mail inválido",
+    "passwordMin": "Use pelo menos 8 caracteres",
+    "passwordMax": "Use no máximo 128 caracteres",
+    "passwordsMismatch": "As senhas não são iguais"
+  },
+  "SignIn": {
+    "metaTitle": "Entrar — Community Cares Admin",
+    "title": "Entrar no painel",
+    "body": "Use o usuário e a senha da sua conta de administrador.",
+    "username": "Usuário",
+    "password": "Senha",
+    "forgot": "Esqueci a senha",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "noAccount": "Ainda não tem conta?",
+    "createAccount": "Criar conta"
+  },
+  "SignUp": {
+    "metaTitle": "Criar conta — Community Cares Admin",
+    "title": "Criar conta",
+    "body": "Crie sua conta de administrador para validar os locais enviados.",
+    "name": "Nome",
+    "username": "Usuário",
+    "usernameHint": "Você usa o usuário para entrar.",
+    "email": "E-mail",
+    "emailHint": "Usamos o e-mail para trocar a senha.",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "submit": "Criar conta",
+    "submitting": "Criando conta…",
+    "haveAccount": "Já tem conta?",
+    "signIn": "Entrar",
+    "success": "Conta de administrador criada.",
+    "error": "Não foi possível criar a conta. Tente de novo."
+  },
+  "ForgotPassword": {
+    "metaTitle": "Esqueci a senha — Community Cares Admin",
+    "title": "Esqueci a senha",
+    "body": "Informe o e-mail da sua conta. Enviamos um link para você criar uma senha nova.",
+    "email": "E-mail",
+    "submit": "Enviar link",
+    "submitting": "Enviando…",
+    "back": "Voltar para entrar",
+    "sentTitle": "Confira seu e-mail",
+    "sentBody": "Se o e-mail {email} tiver uma conta, enviamos um link para criar uma senha nova. Confira também a caixa de spam.",
+    "notReceived": "Não chegou?",
+    "sendAgain": "Enviar de novo",
+    "tooMany": "Muitas tentativas. Tente de novo em alguns minutos.",
+    "failed": "Não foi possível enviar o link. Tente de novo."
+  },
+  "ResetPassword": {
+    "metaTitle": "Nova senha — Community Cares Admin",
+    "title": "Criar senha nova",
+    "body": "Escolha uma senha que você não usa em outro site.",
+    "password": "Senha nova",
+    "passwordHint": "Use de 8 a 128 caracteres.",
+    "confirmPassword": "Confirmar senha nova",
+    "submit": "Salvar senha",
+    "submitting": "Salvando…",
+    "checking": "Conferindo o link…",
+    "invalidTitle": "Este link é inválido ou expirou",
+    "invalidBody": "Peça um link novo. Ele chega no e-mail da sua conta.",
+    "requestNew": "Pedir link novo",
+    "back": "Voltar para entrar",
+    "doneTitle": "Senha alterada",
+    "doneBody": "Agora você entra no painel com a senha nova.",
+    "signIn": "Entrar",
+    "tooMany": "Muitas tentativas. Tente de novo em alguns minutos.",
+    "invalid": "Este link é inválido ou expirou.",
+    "failed": "Não foi possível salvar a senha. Tente de novo."
+  }
+}

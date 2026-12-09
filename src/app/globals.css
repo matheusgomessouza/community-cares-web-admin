@@ -72,36 +72,14 @@
 
 @layer base {
   * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-line;
   }
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-}
-
-h1 {
-  font-family: var(--font-heading);
-}
-
-p,
-label,
-span,
-u {
-  font-family: var(--font-paragraph);
-}
-
-input {
-  color: #9f9b9b;
+  color: theme("colors.fg.DEFAULT");
+  background-color: theme("colors.surface.canvas");
+  font-family: var(--font-paragraph), system-ui, sans-serif;
 }
 
 @layer utilities {
