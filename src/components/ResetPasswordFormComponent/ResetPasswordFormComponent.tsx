@@ -60,6 +60,12 @@ export default function ResetPasswordFormComponent() {
 		},
 		enabled: token.length > 0,
 		retry: false,
+		// Each check writes the token to the API request log and uses 1 of the
+		// 30 checks per 15 min. A refetch on focus that got a 429 hid the form
+		// of a valid link, so the link is checked once.
+		staleTime: Infinity,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
 	});
 
 	const {
