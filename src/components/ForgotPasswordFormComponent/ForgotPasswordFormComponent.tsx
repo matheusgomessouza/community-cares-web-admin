@@ -3,7 +3,7 @@
 import axios, { type AxiosError } from "axios";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -21,12 +21,18 @@ export default function ForgotPasswordFormComponent() {
 	const {
 		register,
 		handleSubmit,
+		setFocus,
 		formState: { errors },
 	} = useForm<interfaces.ForgotPasswordProps>({
 		resolver: zodResolver(interfaces.ForgotPasswordSchema),
 	});
 	const [error, setError] = useState<string | null>(null);
 	const [sentTo, setSentTo] = useState<string | null>(null);
+	const [sendAgain, setSendAgain] = useState(false);
+
+	useEffect(() => {
+		if (sendAgain && !sentTo) setFocus("email");
+	}, [sendAgain, sentTo, setFocus]);
 
 	const requestMutation = useMutation({
 		mutationFn: async (data: interfaces.ForgotPasswordProps) => {
@@ -57,6 +63,7 @@ export default function ForgotPasswordFormComponent() {
 				<AuthHeader
 					title={t("sentTitle")}
 					body={<span role="status">{t("sentBody", { email: sentTo })}</span>}
+					focusOnMount
 				/>
 				<Link href="/" className={buttonClasses("secondary", "md", "h-12 w-full text-[15px]")}>
 					{t("back")}
@@ -64,7 +71,10 @@ export default function ForgotPasswordFormComponent() {
 				<p className="text-center font-sans text-small text-fg-secondary">
 					{t("notReceived")}{" "}
 					{/* The form keeps the e-mail, so the administrator only sends it again. */}
-					<button type="button" onClick={() => setSentTo(null)} className={textLinkClasses}>
+					<button type="button" onClick={() => {
+							setSendAgain(true);
+							setSentTo(null);
+						}} className={textLinkClasses}>
 						{t("sendAgain")}
 					</button>
 				</p>

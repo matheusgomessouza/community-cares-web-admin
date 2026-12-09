@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
 
@@ -48,7 +48,8 @@ describe("ForgotPasswordFormComponent", () => {
 		renderComponent();
 		submit(" Admin@Example.org ");
 
-		expect(await screen.findByRole("heading", { level: 1, name: "Check your email" })).toBeInTheDocument();
+		const heading = await screen.findByRole("heading", { level: 1, name: "Check your email" });
+		await waitFor(() => expect(heading).toHaveFocus());
 		expect(screen.getByRole("status")).toHaveTextContent("If the email admin@example.org has an account");
 		expect(mockedAxios.post).toHaveBeenCalledWith(
 			expect.stringContaining("/admin-users/password-reset/request"),
@@ -65,6 +66,7 @@ describe("ForgotPasswordFormComponent", () => {
 		fireEvent.click(await screen.findByRole("button", { name: "Send again" }));
 
 		expect(screen.getByLabelText("Email")).toHaveValue("admin@example.org");
+		await waitFor(() => expect(screen.getByLabelText("Email")).toHaveFocus());
 	});
 
 	it("shows the rate limit message", async () => {

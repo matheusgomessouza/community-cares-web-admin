@@ -16,6 +16,16 @@ export function RejectDialog({ name, pending, onCancel, onConfirm }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
+  // Escape listens on the document: the dialog keeps the focus, but a click on
+  // a toast or on the text can move it out of the dialog element.
+  useEffect(() => {
+    function onEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape" && !pending) onCancel();
+    }
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [pending, onCancel]);
+
   useEffect(() => {
     // Cancel gets the first focus because the other action cannot be undone.
     cancelRef.current?.focus();
@@ -27,11 +37,6 @@ export function RejectDialog({ name, pending, onCancel, onConfirm }: Props) {
   }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      if (!pending) onCancel();
-      return;
-    }
     if (event.key !== "Tab" || !dialogRef.current) return;
     const items = dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled])");
     if (items.length === 0) {
@@ -53,7 +58,11 @@ export function RejectDialog({ name, pending, onCancel, onConfirm }: Props) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C191799] p-4"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !pending) onCancel();
+        if (event.target !== event.currentTarget) return;
+        // Without preventDefault, the browser moves the focus to the body
+        // after onCancel returns it to the button that opened the dialog.
+        event.preventDefault();
+        if (!pending) onCancel();
       }}
     >
       <div
@@ -94,9 +103,9 @@ export function RejectDialog({ name, pending, onCancel, onConfirm }: Props) {
           </button>
           <button
             type="button"
-            disabled={pending}
-            onClick={onConfirm}
-            className={buttonClasses("danger", "md", "px-4 disabled:cursor-wait disabled:opacity-70")}
+            aria-disabled={pending}
+            onClick={() => !pending && onConfirm()}
+            className={buttonClasses("danger", "md", "px-4 aria-disabled:cursor-wait aria-disabled:opacity-70")}
           >
             {pending ? (
               <>

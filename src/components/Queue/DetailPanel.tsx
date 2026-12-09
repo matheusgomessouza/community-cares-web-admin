@@ -132,17 +132,17 @@ export const DetailPanel = forwardRef<HTMLHeadingElement, Props>(function Detail
       <div className="flex gap-3 border-t border-line bg-surface-canvas px-6 py-4">
         <button
           type="button"
-          disabled={busy}
-          onClick={onReject}
-          className={buttonClasses("danger", "md", "flex-1 disabled:cursor-not-allowed disabled:opacity-60")}
+          aria-disabled={busy}
+          onClick={() => !busy && onReject()}
+          className={buttonClasses("danger", "md", "flex-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
         >
           {t("reject")}
         </button>
         <button
           type="button"
-          disabled={busy}
-          onClick={onApprove}
-          className={buttonClasses("primary", "md", "flex-1 disabled:cursor-not-allowed disabled:opacity-60")}
+          aria-disabled={busy}
+          onClick={() => !busy && onApprove()}
+          className={buttonClasses("primary", "md", "flex-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
         >
           {approving ? (
             <>

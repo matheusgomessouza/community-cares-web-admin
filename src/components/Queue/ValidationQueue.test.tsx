@@ -142,6 +142,54 @@ describe("ValidationQueue", () => {
     expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus();
   });
 
+  it("moves the focus to the title and announces the new count after an approval", async () => {
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: [kitchen, shelter] } });
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: [shelter] } });
+    mockedAxios.post.mockResolvedValueOnce({ status: 201 });
+    renderQueue();
+
+    const approve = await screen.findByRole("button", { name: "Aprovar Cozinha da Praça" });
+    approve.focus();
+    fireEvent.click(approve);
+
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus());
+    expect(await screen.findByText(/^1 local espera análise\./)).toHaveAttribute("aria-live", "polite");
+  });
+
+  it("keeps the focus in the dialog when the rejection fails", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen] } });
+    mockedAxios.delete.mockRejectedValueOnce({ response: { status: 500 } });
+    renderQueue();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Rejeitar Cozinha da Praça" }));
+    const confirm = screen.getByRole("button", { name: "Rejeitar local" });
+    confirm.focus();
+    fireEvent.click(confirm);
+
+    await waitFor(() => expect(mockedAxios.delete).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(confirm).not.toHaveAttribute("aria-disabled", "true"));
+    expect(confirm).toHaveFocus();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("returns the focus to the trigger after a click on the backdrop", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen] } });
+    renderQueue();
+
+    const trigger = await screen.findByRole("button", { name: "Rejeitar Cozinha da Praça" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const backdrop = screen.getByRole("alertdialog").parentElement as HTMLElement;
+    fireEvent.mouseDown(backdrop);
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(mockedAxios.delete).not.toHaveBeenCalled();
+  });
+
   it("shows the empty state", async () => {
     mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [] } });
     renderQueue();

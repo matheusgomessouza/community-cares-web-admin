@@ -117,7 +117,7 @@ describe("ResetPasswordFormComponent", () => {
 			);
 		});
 		await waitFor(() => {
-			expect(screen.getByRole("heading", { level: 1, name: "Password changed" })).toBeInTheDocument();
+			expect(screen.getByRole("heading", { level: 1, name: "Password changed" })).toHaveFocus();
 		});
 	});
 	it("offers a new link when the token is missing", () => {
@@ -126,5 +126,12 @@ describe("ResetPasswordFormComponent", () => {
 
 		expect(screen.getByRole("link", { name: "Ask for a new link" })).toHaveAttribute("href", "/forgot-password");
 		expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/");
+	});
+	it("keeps the title while the link is checked", () => {
+		mockedAxios.get.mockReturnValue(new Promise(() => {}));
+		renderComponent();
+
+		expect(screen.getByRole("heading", { level: 1, name: "Create a new password" })).toBeInTheDocument();
+		expect(screen.getByRole("status")).toHaveTextContent("Checking the link");
 	});
 });

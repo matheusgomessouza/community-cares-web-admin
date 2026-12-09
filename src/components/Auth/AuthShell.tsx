@@ -14,7 +14,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       <header className="flex h-14 items-center justify-between border-b border-line bg-surface-raised px-4 lg:hidden">
-        <Logo size="sm" />
+        {/* At 320 px the top bar has no room for the 360 px logo of the design. */}
+        <span className="min-[360px]:hidden">
+          <Logo size="sm" />
+        </span>
+        <span className="hidden min-[360px]:block">
+          <Logo size="md" />
+        </span>
         <LanguageSwitcher compact />
       </header>
 
@@ -43,11 +49,4 @@ export function AuthShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function AuthHeader({ title, body }: { title: string; body: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h1 className="font-sans text-title font-bold text-fg">{title}</h1>
-      <p className="font-sans text-body text-fg-secondary">{body}</p>
-    </div>
-  );
-}
+export { AuthHeader } from "./AuthHeader";
