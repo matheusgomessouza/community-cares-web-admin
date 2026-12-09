@@ -54,7 +54,7 @@ Tailwind class. Do not write a hex value in a component.
 | Auth card | `surface-raised`, `line` border, `rounded-lg`, 32 px padding. Title 28 px bold, body text in `fg-secondary`. |
 | Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
 | Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |
-| Detail panel | Photo (200 px high) or a placeholder, name, type badge, address, contact, coordinates with a map link, the 3 checks of "Antes de aprovar", then "Rejeitar" and "Aprovar". |
+| Detail panel | Photo (200 px high) or a placeholder, name, type badge, address, contact, coordinates with a map link, the 3 checks of "Antes de aprovar", then "Rejeitar" and "Aprovar". The photo loads only from an https URL on `amazonaws.com`. |
 | Reject dialog | Modal dialog. Title "Rejeitar este local?", the name of the location, "Cancelar" and "Rejeitar local". The delete cannot be undone. |
 | Queue states | `src/components/Queue/QueueStates.tsx`. Loading shows a skeleton of the table and the panel. Empty shows "Nenhum local pendente". Error shows an alert with "Tentar de novo". |
 

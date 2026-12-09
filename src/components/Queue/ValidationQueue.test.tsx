@@ -162,6 +162,17 @@ describe("ValidationQueue", () => {
     expect(screen.getAllByText("Shelter").length).toBeGreaterThan(0);
   });
 
+  it("does not load a photo from a host outside S3", async () => {
+    mockedAxios.get.mockResolvedValue({
+      status: 200,
+      data: { payload: [{ ...kitchen, image_url: "https://tracker.example/pixel.png" }] },
+    });
+    renderQueue();
+
+    expect(await screen.findByText("Sem foto")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("shows the raw type of an old location", async () => {
     mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [{ ...shelter, type: "Restaurante popular" }] } });
     renderQueue();
