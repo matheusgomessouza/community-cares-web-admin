@@ -6,6 +6,8 @@ const variants = {
     "bg-action text-fg-on-action hover:bg-action-hover active:bg-action-pressed",
   secondary:
     "border border-line-strong bg-surface-raised text-fg hover:bg-surface-sunken active:bg-neutral-200",
+  danger:
+    "bg-status-danger text-white hover:bg-status-danger-on-subtle active:bg-status-danger-on-subtle",
 } as const;
 
 const sizes = {

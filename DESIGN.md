@@ -39,34 +39,38 @@ Tailwind class. Do not write a hex value in a component.
 | Screen group | 360 px | 768 px | 1440 px |
 |---|---|---|---|
 | Sign in, create account, password screens | Top bar (56 px) with the logo, then 1 column with 20 px side padding. | As 360 px, content width 440 px, centered. | Brand panel of 560 px on the left (`surface-brand-tint`), form card of 440 px centered on the right. |
-| Validation queue | 1 column. The detail panel sits below the table. | Header, then the table, then the detail panel at full width. | Header, then the table and a detail panel of 440 px side by side. |
+| Validation queue | 1 column. Each row keeps only "Ver"; the detail panel below the table holds "Aprovar" and "Rejeitar". | Header, then the table, then the detail panel at full width. | From `xl` (1280 px): the table and a detail panel of 440 px side by side. |
 
-- No screen scrolls horizontally at 320, 360, 768, 1024 or 1440 px. On narrow
-  screens, the table becomes a list of rows.
+- No screen scrolls horizontally at 320, 360, 768, 1024 or 1440 px. Below
+  `md`, the type badge moves under the address. Below `sm`, the row keeps only
+  the view button.
 
 ## Components
 
 | Component | Rule |
 |---|---|
 | Auth shell | `src/components/Auth/AuthShell.tsx`. Brand panel and card from `lg`; top bar and no card below `lg`. |
-| Admin header | 64 px. Logo, "Admin" badge, current screen name. |
+| Admin header | `src/components/Admin/AdminHeader.tsx`. 64 px. Logo, "Admin" badge, "Fila de validação" from `md`, language switcher. |
 | Auth card | `surface-raised`, `line` border, `rounded-lg`, 32 px padding. Title 28 px bold, body text in `fg-secondary`. |
 | Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
 | Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |
 | Detail panel | Photo (200 px high) or a placeholder, name, type badge, address, contact, coordinates with a map link, the 3 checks of "Antes de aprovar", then "Rejeitar" and "Aprovar". |
 | Reject dialog | Modal dialog. Title "Rejeitar este local?", the name of the location, "Cancelar" and "Rejeitar local". The delete cannot be undone. |
-| Queue states | Loading, empty and error each replace the table. The error state has "Tentar de novo". |
+| Queue states | `src/components/Queue/QueueStates.tsx`. Loading shows a skeleton of the table and the panel. Empty shows "Nenhum local pendente". Error shows an alert with "Tentar de novo". |
 
 ## Interaction and accessibility
 
 - The target is WCAG 2.2 AA.
 - Every interactive element shows a 2 px focus ring in `line-focus`, with a
   2 px offset.
-- The reject dialog is a modal dialog. Opening moves the focus into the
+- The reject dialog is a modal dialog. Opening moves the focus to
+  "Cancelar", because the other action cannot be undone. Tab stays inside the
   dialog. Escape and "Cancelar" close it and return the focus to the button
-  that opened it.
-- A row selection updates the detail panel. The row is a button, so a keyboard
-  user can select it.
+  that opened it. After a rejection, the focus goes to the `h1`.
+- The "Ver" button of a row shows the location in the detail panel and moves
+  the focus to the panel title.
+- The text under the `h1` is a polite live region. It announces the new count
+  after an approval or a rejection.
 - Toasts and form messages use `role="status"` or `role="alert"`.
 - Each screen has one `h1`.
 
@@ -95,9 +99,12 @@ shows data that the API does not store. The code leaves it out:
   endpoint for the current administrator;
 - "Blumenau / SC" in the address and in the brand panel footer;
 - "o link chega em alguns minutos" on the e-mail sent screen: nothing measures
-  the delivery time.
+  the delivery time;
+- "Tudo validado hoje" in the empty queue: an empty queue does not prove that
+  a location arrived today.
 
 The owner asked for the layout only. These functions of the design file wait
 for a separate decision: search by name or district, the type filter, the
-density switch, pagination, "Sair", and "Enviar de novo" on the e-mail sent
-screen. "Atualizar fila" stays: it only fetches the queue again.
+density switch, pagination and "Sair". "Atualizar fila" stays: it only fetches
+the queue again. "Enviar de novo" on the e-mail sent screen only shows the form
+again with the e-mail.

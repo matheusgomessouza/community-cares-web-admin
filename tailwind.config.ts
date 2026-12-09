@@ -36,20 +36,6 @@ const config = {
   theme: {
     extend: {
       colors: {
-        // Legacy colors and the shadcn variables. The validation screen still
-        // uses them until its redesign.
-        orange: "#EB841A",
-        gray: "#D9D9D9",
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-
         brand,
         neutral,
         surface: {
