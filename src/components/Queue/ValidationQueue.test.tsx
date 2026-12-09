@@ -1,0 +1,182 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import axios from "axios";
+
+import { renderWithIntl } from "@/test/intl";
+import ValidationQueue from "./ValidationQueue";
+
+jest.mock("axios");
+jest.mock("react-toastify", () => ({
+  ToastContainer: () => null,
+  toast: { success: jest.fn(), error: jest.fn() },
+}));
+const mockedAxios = axios as jest.Mocked<typeof axios>;
+
+const kitchen = {
+  id: 1,
+  name: "Cozinha da Praça",
+  type: "community-kitchen",
+  address: "Rua dos Caiçaras, 245",
+  contact: "+55 47 99999-9999",
+  coords: { latitude: "-26.91931", longitude: "-49.06622" },
+  image_url: "https://bucket.s3.sa-east-1.amazonaws.com/locations/a.webp",
+};
+const shelter = {
+  id: 2,
+  name: "Abrigo São João",
+  type: "shelter",
+  address: "Rua Itajaí-Açu, 1.180",
+  contact: "+55 47 98888-8888",
+  coords: { latitude: "-26.9", longitude: "-49.0" },
+  image_url: null,
+};
+
+function renderQueue(locale: "pt-BR" | "en" = "pt-BR") {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return renderWithIntl(
+    <QueryClientProvider client={queryClient}>
+      <ValidationQueue />
+    </QueryClientProvider>,
+    { locale },
+  );
+}
+
+describe("ValidationQueue", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    document.cookie = "token=abc";
+  });
+
+  it("shows the count, the rows and the first location in the panel", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen, shelter] } });
+    renderQueue();
+
+    expect(await screen.findByText("2 locais esperam análise. Confira endereço, contato e foto antes de aprovar.")).toBeInTheDocument();
+    expect(screen.getByText("2 pendentes")).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Locais enviados que esperam análise" })).toBeInTheDocument();
+
+    const panel = screen.getByRole("region", { name: "Cozinha da Praça" });
+    expect(within(panel).getByText("Aguardando análise")).toBeInTheDocument();
+    expect(within(panel).getByRole("img", { name: "Foto enviada de Cozinha da Praça" })).toHaveAttribute("referrerpolicy", "no-referrer");
+    expect(within(panel).getByText("-26,9193 · -49,0662")).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: /Abrir no mapa/ })).toHaveAttribute(
+      "href",
+      "https://www.google.com/maps/search/?api=1&query=-26.91931,-49.06622",
+    );
+    expect(screen.getAllByText("Cozinha comunitária").length).toBeGreaterThan(0);
+  });
+
+  it("shows another location in the panel and moves the focus to it", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen, shelter] } });
+    renderQueue();
+
+    const view = await screen.findByRole("button", { name: "Ver Abrigo São João" });
+    fireEvent.click(view);
+
+    const heading = screen.getByRole("heading", { level: 2, name: "Abrigo São João" });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(view).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Sem foto")).toBeInTheDocument();
+  });
+
+  it("sends the image_url when the admin approves a location", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen] } });
+    mockedAxios.post.mockResolvedValueOnce({ status: 201 });
+    renderQueue("en");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Approve Cozinha da Praça" }));
+
+    await waitFor(() => {
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        expect.stringContaining("/locations"),
+        expect.objectContaining({ id: 1, image_url: kitchen.image_url }),
+        { headers: { Authorization: "Bearer abc" } },
+      );
+    });
+  });
+
+  it("asks for confirmation before it rejects a location", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen] } });
+    mockedAxios.delete.mockResolvedValueOnce({ status: 204 });
+    renderQueue();
+
+    const trigger = await screen.findByRole("button", { name: "Rejeitar Cozinha da Praça" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole("alertdialog", { name: "Rejeitar este local?" });
+    expect(dialog).toHaveAccessibleDescription(
+      "Cozinha da Praça sai da fila e não aparece no app. Você não pode desfazer esta ação.",
+    );
+    expect(within(dialog).getByRole("button", { name: "Cancelar" })).toHaveFocus();
+
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(mockedAxios.delete).not.toHaveBeenCalled();
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "Rejeitar local" }));
+
+    await waitFor(() => {
+      expect(mockedAxios.delete).toHaveBeenCalledWith(
+        expect.stringContaining("/pending-locations/1"),
+        { headers: { Authorization: "Bearer abc" } },
+      );
+    });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+  });
+
+  it("keeps the focus inside the dialog", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen] } });
+    renderQueue("en");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Reject Cozinha da Praça" }));
+    const dialog = screen.getByRole("alertdialog");
+    const confirm = within(dialog).getByRole("button", { name: "Reject location" });
+    confirm.focus();
+    fireEvent.keyDown(dialog, { key: "Tab" });
+
+    expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus();
+  });
+
+  it("shows the empty state", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [] } });
+    renderQueue();
+
+    expect(await screen.findByRole("heading", { level: 2, name: "Nenhum local pendente" })).toBeInTheDocument();
+    expect(screen.getByText("Nenhum local espera análise agora.")).toBeInTheDocument();
+  });
+
+  it("shows the error state and loads the queue again", async () => {
+    mockedAxios.get.mockRejectedValueOnce(new Error("network"));
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: [shelter] } });
+    renderQueue("en");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the queue");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("1 location waits for review. Check the address, contact and photo before you approve.")).toBeInTheDocument();
+    expect(screen.getAllByText("Shelter").length).toBeGreaterThan(0);
+  });
+
+  it("does not load a photo from a host outside S3", async () => {
+    mockedAxios.get.mockResolvedValue({
+      status: 200,
+      data: { payload: [{ ...kitchen, image_url: "https://tracker.example/pixel.png" }] },
+    });
+    renderQueue();
+
+    expect(await screen.findByText("Sem foto")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("shows the raw type of an old location", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [{ ...shelter, type: "Restaurante popular" }] } });
+    renderQueue();
+
+    expect((await screen.findAllByText("Restaurante popular")).length).toBeGreaterThan(0);
+  });
+});

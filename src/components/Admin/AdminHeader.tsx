@@ -1,0 +1,37 @@
+import { useTranslations } from "next-intl";
+
+import { LanguageSwitcher } from "@/components/Site/LanguageSwitcher";
+import { Logo } from "@/components/Site/Logo";
+import { Link } from "@/i18n/navigation";
+
+export function AdminHeader() {
+  const t = useTranslations("Admin");
+  return (
+    <header className="flex h-16 items-center gap-2 border-b border-line bg-surface-raised px-4 md:gap-6 md:px-6">
+      <span className="md:hidden">
+        <Logo size="sm" />
+      </span>
+      <span className="hidden md:block">
+        <Logo size="md" />
+      </span>
+      <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface-brand-tint px-2.5 font-sans text-[12px] font-bold text-action">
+        {t("badge")}
+      </span>
+      <nav aria-label={t("nav")} className="hidden flex-1 md:flex">
+        <Link
+          href="/validate"
+          aria-current="page"
+          className="flex h-10 items-center rounded-md bg-surface-sunken px-3 font-sans text-small font-semibold text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus"
+        >
+          {t("queue")}
+        </Link>
+      </nav>
+      <div className="ml-auto md:hidden">
+        <LanguageSwitcher compact />
+      </div>
+      <div className="hidden md:block">
+        <LanguageSwitcher />
+      </div>
+    </header>
+  );
+}

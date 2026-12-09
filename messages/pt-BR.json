@@ -89,5 +89,79 @@
     "tooMany": "Muitas tentativas. Tente de novo em alguns minutos.",
     "invalid": "Este link é inválido ou expirou.",
     "failed": "Não foi possível salvar a senha. Tente de novo."
+  },
+  "Admin": {
+    "badge": "Admin",
+    "nav": "Navegação do painel",
+    "queue": "Fila de validação"
+  },
+  "Queue": {
+    "metaTitle": "Fila de validação — Community Cares Admin",
+    "title": "Fila de validação",
+    "body": "{count, plural, one {# local espera análise.} other {# locais esperam análise.}} Confira endereço, contato e foto antes de aprovar.",
+    "bodyEmpty": "Nenhum local espera análise agora.",
+    "bodyLoading": "Carregando a fila…",
+    "bodyError": "A fila não carregou.",
+    "refresh": "Atualizar fila",
+    "refreshing": "Atualizando…",
+    "count": "{count, plural, one {# pendente} other {# pendentes}}",
+    "caption": "Locais enviados que esperam análise",
+    "columns": {
+      "location": "Local",
+      "type": "Tipo",
+      "actions": "Ações"
+    },
+    "view": "Ver {name}",
+    "approveRow": "Aprovar {name}",
+    "rejectRow": "Rejeitar {name}",
+    "types": {
+      "community-kitchen": "Cozinha comunitária",
+      "solidarity-kitchen": "Cozinha solidária",
+      "shelter": "Abrigo",
+      "hospital": "Hospital"
+    },
+    "detail": {
+      "label": "Detalhes de {name}",
+      "status": "Aguardando análise",
+      "photoAlt": "Foto enviada de {name}",
+      "noPhoto": "Sem foto",
+      "address": "Endereço",
+      "contact": "Contato",
+      "coordinates": "Coordenadas",
+      "openMap": "Abrir no mapa",
+      "newTab": "(abre em nova aba)",
+      "checklistTitle": "Antes de aprovar",
+      "checklist": {
+        "address": "O endereço existe e não é uma residência particular.",
+        "contact": "O contato atende ou está publicado no local.",
+        "photo": "A foto não mostra pessoas que podem ser reconhecidas."
+      },
+      "reject": "Rejeitar",
+      "approve": "Aprovar",
+      "approving": "Aprovando…"
+    },
+    "dialog": {
+      "title": "Rejeitar este local?",
+      "body": "{name} sai da fila e não aparece no app. Você não pode desfazer esta ação.",
+      "close": "Fechar",
+      "cancel": "Cancelar",
+      "confirm": "Rejeitar local",
+      "confirming": "Rejeitando…"
+    },
+    "empty": {
+      "title": "Nenhum local pendente",
+      "body": "Os novos envios de voluntários aparecem aqui."
+    },
+    "error": {
+      "title": "Não foi possível carregar a fila",
+      "body": "Confira sua conexão e tente de novo. Os locais enviados continuam salvos.",
+      "retry": "Tentar de novo"
+    },
+    "toast": {
+      "approved": "Local aprovado: {name}.",
+      "approveFailed": "Não foi possível aprovar {name}. Tente de novo.",
+      "rejected": "Local rejeitado: {name}.",
+      "rejectFailed": "Não foi possível rejeitar {name}. Tente de novo."
+    }
   }
 }
