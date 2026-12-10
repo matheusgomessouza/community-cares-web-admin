@@ -26,7 +26,8 @@ describe("SignUpFormComponent", () => {
 			expect(screen.getByLabelText(label)).toBeInTheDocument();
 		}
 		expect(screen.getByLabelText("Usuário")).toHaveAccessibleDescription("Você usa o usuário para entrar.");
-		expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/");
+		expect(screen.getByRole("heading", { level: 1, name: "Novo administrador" })).toBeInTheDocument();
+		expect(screen.queryByRole("link")).not.toBeInTheDocument();
 	});
 
 	it("shows the translated messages and does not send an invalid form", async () => {

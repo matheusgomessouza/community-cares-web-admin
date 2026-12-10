@@ -15,11 +15,11 @@ describe("SignInFormComponent", () => {
 		jest.clearAllMocks();
 	});
 
-	it("links to the forgot password and the create account pages", () => {
+	it("links to the forgot password page and not to a sign-up page", () => {
 		renderWithIntl(<SignInFormComponent />, { locale: "en" });
 
 		expect(screen.getByRole("link", { name: "Forgot password" })).toHaveAttribute("href", "/forgot-password");
-		expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/register");
+		expect(screen.getAllByRole("link")).toHaveLength(1);
 	});
 
 	it("labels the fields and shows the translated required message", async () => {

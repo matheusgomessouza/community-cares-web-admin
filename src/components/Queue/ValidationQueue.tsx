@@ -12,6 +12,8 @@ import { buttonClasses } from "@/components/Site/buttonClasses";
 import * as interfaces from "@/types/interfaces";
 import { DetailPanel } from "./DetailPanel";
 import { QueueEmpty, QueueError, QueueSkeleton } from "./QueueStates";
+import { authHeaders } from "@/components/Admin/authHeaders";
+
 import { QueueTable } from "./QueueTable";
 import { RejectDialog } from "./RejectDialog";
 
@@ -19,14 +21,6 @@ const fetchPendingLocations = async () => {
   const response = await axios.get(`${process.env.NEXT_PUBLIC_API}/pending-locations`);
   return response.data.payload as interfaces.PendingLocationsProps[];
 };
-
-function authHeaders() {
-  const token = document.cookie
-    .split("; ")
-    .find((row) => row.startsWith("token="))
-    ?.split("=")[1];
-  return { headers: { Authorization: `Bearer ${token}` } };
-}
 
 export default function ValidationQueue() {
   const t = useTranslations("Queue");

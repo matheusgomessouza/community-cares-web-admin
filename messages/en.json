@@ -32,14 +32,12 @@
     "password": "Password",
     "forgot": "Forgot password",
     "submit": "Sign in",
-    "submitting": "Signing in…",
-    "noAccount": "No account yet?",
-    "createAccount": "Create account"
+    "submitting": "Signing in…"
   },
   "SignUp": {
-    "metaTitle": "Create account — Community Cares Admin",
-    "title": "Create account",
-    "body": "Create your administrator account to review the submitted locations.",
+    "metaTitle": "New administrator — Community Cares Admin",
+    "title": "New administrator",
+    "body": "Create an account for another person who reviews the submitted locations. Give that person the username and the password.",
     "name": "Name",
     "username": "Username",
     "usernameHint": "You sign in with the username.",
@@ -49,10 +47,11 @@
     "confirmPassword": "Confirm password",
     "submit": "Create account",
     "submitting": "Creating account…",
-    "haveAccount": "Already have an account?",
     "signIn": "Sign in",
     "success": "Administrator account created.",
-    "error": "Unable to create the account. Try again."
+    "error": "Unable to create the account. Check if the username or the email already has an account, and try again.",
+    "errorSession": "Your session ended. Sign in again to create the account.",
+    "errorForbidden": "Only an administrator can create another administrator account."
   },
   "ForgotPassword": {
     "metaTitle": "Forgot password — Community Cares Admin",
@@ -93,7 +92,8 @@
   "Admin": {
     "badge": "Admin",
     "nav": "Panel navigation",
-    "queue": "Validation queue"
+    "queue": "Validation queue",
+    "newAdmin": "New administrator"
   },
   "Queue": {
     "metaTitle": "Validation queue — Community Cares Admin",

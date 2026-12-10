@@ -38,7 +38,8 @@ Tailwind class. Do not write a hex value in a component.
 
 | Screen group | 360 px | 768 px | 1440 px |
 |---|---|---|---|
-| Sign in, create account, password screens | Top bar (56 px) with the logo, then 1 column with 20 px side padding. | As 360 px, content width 440 px, centered. | Brand panel of 560 px on the left (`surface-brand-tint`), form card of 440 px centered on the right. |
+| Sign in and password screens | Top bar (56 px) with the logo, then 1 column with 20 px side padding. | As 360 px, content width 440 px, centered. | Brand panel of 560 px on the left (`surface-brand-tint`), form card of 440 px centered on the right. |
+| New administrator (`/admins/new`) | Admin header, then the form in 1 column with 16 px side padding. | Admin header, then a form card of 440 px on the left of the content. | As 768 px. |
 | Validation queue | 1 column. Each row keeps only "Ver"; the detail panel below the table holds "Aprovar" and "Rejeitar". | Header, then the table, then the detail panel at full width. | From `xl` (1280 px): the table and a detail panel of 440 px side by side. |
 
 - No screen scrolls horizontally at 320, 360, 768, 1024 or 1440 px. Below
@@ -50,7 +51,7 @@ Tailwind class. Do not write a hex value in a component.
 | Component | Rule |
 |---|---|
 | Auth shell | `src/components/Auth/AuthShell.tsx`. Brand panel and card from `lg`; top bar and no card below `lg`. |
-| Admin header | `src/components/Admin/AdminHeader.tsx`. 64 px. Logo, "Admin" badge, "Fila de validação" from `md`, language switcher. |
+| Admin header | `src/components/Admin/AdminHeader.tsx`. 64 px. Logo, "Admin" badge, "Fila de validação" and "Novo administrador" from `md`, language switcher. The link of the current screen has `aria-current="page"` and `surface-sunken`. |
 | Auth card | `surface-raised`, `line` border, `rounded-lg`, 40 px padding. Title 28 px bold, body text in `fg-secondary`. |
 | Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
 | Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |
@@ -80,6 +81,8 @@ Tailwind class. Do not write a hex value in a component.
 - The text under the `h1` is a polite live region. It announces the new count
   after an approval or a rejection.
 - Toasts and form messages use `role="status"` or `role="alert"`.
+- If the API answers 401 to "Novo administrador", the form keeps the values and
+  shows an alert with an "Entrar" link. A 403 shows a toast.
 - Each screen has one `h1`.
 
 ## Language
@@ -95,6 +98,14 @@ Tailwind class. Do not write a hex value in a component.
   the key.
 - Use `Link` and `useRouter` from `@/i18n/navigation`, so that links keep the
   locale.
+
+## Access
+
+- Only a signed-in administrator creates another administrator. The owner
+  decided this on 2026-12-09. The sign-in screen has no sign-up link, and
+  `POST /admin-users/` asks for an admin token.
+- Below `md` the admin header has no navigation. On a phone, an administrator
+  opens `/admins/new` by its URL.
 
 ## Content
 

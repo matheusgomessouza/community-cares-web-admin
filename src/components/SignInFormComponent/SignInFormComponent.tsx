@@ -90,13 +90,6 @@ export default function SignInFormComponent() {
             t("submit")
           )}
         </button>
-        <div aria-hidden="true" className="h-px bg-line" />
-        <p className="text-center font-sans text-small text-fg-secondary">
-          {t("noAccount")}{" "}
-          <Link href="/register" className={textLinkClasses}>
-            {t("createAccount")}
-          </Link>
-        </p>
       </form>
     </>
   );

@@ -32,14 +32,12 @@
     "password": "Senha",
     "forgot": "Esqueci a senha",
     "submit": "Entrar",
-    "submitting": "Entrando…",
-    "noAccount": "Ainda não tem conta?",
-    "createAccount": "Criar conta"
+    "submitting": "Entrando…"
   },
   "SignUp": {
-    "metaTitle": "Criar conta — Community Cares Admin",
-    "title": "Criar conta",
-    "body": "Crie sua conta de administrador para validar os locais enviados.",
+    "metaTitle": "Novo administrador — Community Cares Admin",
+    "title": "Novo administrador",
+    "body": "Crie a conta de outra pessoa que valida os locais enviados. Passe a ela o usuário e a senha.",
     "name": "Nome",
     "username": "Usuário",
     "usernameHint": "Você usa o usuário para entrar.",
@@ -49,10 +47,11 @@
     "confirmPassword": "Confirmar senha",
     "submit": "Criar conta",
     "submitting": "Criando conta…",
-    "haveAccount": "Já tem conta?",
     "signIn": "Entrar",
     "success": "Conta de administrador criada.",
-    "error": "Não foi possível criar a conta. Tente de novo."
+    "error": "Não foi possível criar a conta. Confira se o usuário e o e-mail já têm conta e tente de novo.",
+    "errorSession": "Sua sessão terminou. Entre de novo para criar a conta.",
+    "errorForbidden": "Só um administrador cria outra conta de administrador."
   },
   "ForgotPassword": {
     "metaTitle": "Esqueci a senha — Community Cares Admin",
@@ -93,7 +92,8 @@
   "Admin": {
     "badge": "Admin",
     "nav": "Navegação do painel",
-    "queue": "Fila de validação"
+    "queue": "Fila de validação",
+    "newAdmin": "Novo administrador"
   },
   "Queue": {
     "metaTitle": "Fila de validação — Community Cares Admin",

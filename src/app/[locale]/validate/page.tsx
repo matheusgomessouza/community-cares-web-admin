@@ -18,7 +18,7 @@ export default function ValidateScreen({ params: { locale } }: Props) {
   setRequestLocale(locale);
   return (
     <>
-      <AdminHeader />
+      <AdminHeader current="queue" />
       <main
         id="main-content"
         className="flex flex-col gap-6 px-4 pb-10 pt-6 md:px-6 lg:px-10 lg:pb-12 lg:pt-8"
