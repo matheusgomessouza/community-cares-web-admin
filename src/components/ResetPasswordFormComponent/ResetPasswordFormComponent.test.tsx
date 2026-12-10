@@ -88,6 +88,23 @@ describe("ResetPasswordFormComponent", () => {
 		expect(screen.queryByText("This link is invalid or expired")).not.toBeInTheDocument();
 	});
 
+	it("checks the token again when the window gets the focus after a failed first check", async () => {
+		mockedAxios.get
+			.mockRejectedValueOnce({ response: { status: 500 } })
+			.mockResolvedValue({ status: 200, data: { valid: true, expiresAt: "2026-11-05T12:30:00.000Z" } });
+		renderComponent();
+		expect(await screen.findByText("This link is invalid or expired")).toBeInTheDocument();
+
+		act(() => {
+			focusManager.setFocused(false);
+			focusManager.setFocused(true);
+		});
+		focusManager.setFocused(undefined);
+
+		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+		expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+	});
+
 	it("shows an error when the passwords do not match", async () => {
 		mockedAxios.get.mockResolvedValue({
 			status: 200,
