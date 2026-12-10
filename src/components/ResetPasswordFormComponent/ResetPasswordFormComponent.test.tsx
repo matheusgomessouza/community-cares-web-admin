@@ -15,8 +15,10 @@ jest.mock("next/navigation", () => ({
 }));
 jest.mock("@/i18n/navigation", () => require("@/i18n/__mocks__/navigation"));
 
+let queryClient: QueryClient;
+
 function renderComponent() {
-	const queryClient = new QueryClient({
+	queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false },
 			mutations: { retry: false },
@@ -105,6 +107,28 @@ describe("ResetPasswordFormComponent", () => {
 		expect(mockedAxios.get).toHaveBeenCalledTimes(2);
 	});
 
+	it("sends 1 request while the first one waits", async () => {
+		mockedAxios.get.mockResolvedValue({
+			status: 200,
+			data: { valid: true, expiresAt: "2026-11-05T12:30:00.000Z" },
+		});
+		mockedAxios.post.mockReturnValue(new Promise(() => {}));
+		renderComponent();
+
+		fireEvent.change(await screen.findByLabelText("New password"), {
+			target: { value: "new-password" },
+		});
+		fireEvent.change(screen.getByLabelText("Confirm new password"), {
+			target: { value: "new-password" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Save password" }));
+		await waitFor(() => expect(mockedAxios.post).toHaveBeenCalledTimes(1));
+		fireEvent.submit(screen.getByLabelText("New password").closest("form") as HTMLFormElement);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(mockedAxios.post).toHaveBeenCalledTimes(1);
+	});
+
 	it("shows an error when the passwords do not match", async () => {
 		mockedAxios.get.mockResolvedValue({
 			status: 200,
@@ -140,6 +164,7 @@ describe("ResetPasswordFormComponent", () => {
 		fireEvent.change(screen.getByLabelText("Confirm new password"), {
 			target: { value: "new-password" },
 		});
+		expect(screen.getByRole("button", { name: "Save password" }).closest("form")).toHaveAttribute("method", "post");
 		fireEvent.click(
 			screen.getByRole("button", { name: "Save password" }),
 		);
@@ -155,6 +180,7 @@ describe("ResetPasswordFormComponent", () => {
 		await waitFor(() => {
 			expect(screen.getByRole("heading", { level: 1, name: "Password changed" })).toHaveFocus();
 		});
+		await waitFor(() => expect(queryClient.getMutationCache().getAll()).toHaveLength(0));
 	});
 	it("offers a new link when the token is missing", () => {
 		mockSearchParams = new URLSearchParams();

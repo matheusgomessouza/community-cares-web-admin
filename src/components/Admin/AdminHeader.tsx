@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 type Props = { current: "queue" | "newAdmin" };
 
 const navLinkClasses =
-  "flex h-10 items-center whitespace-nowrap rounded-md px-3 font-sans text-small font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus";
+  "flex h-10 items-center whitespace-nowrap rounded-md px-2 font-sans lg:px-3 text-small font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus";
 
 export function AdminHeader({ current }: Props) {
   const t = useTranslations("Admin");
@@ -17,7 +17,7 @@ export function AdminHeader({ current }: Props) {
   ] as const;
 
   return (
-    <header className="flex h-16 items-center gap-2 border-b border-line bg-surface-raised px-4 md:gap-6 md:px-6">
+    <header className="flex h-16 items-center gap-2 border-b border-line bg-surface-raised px-4 md:px-6 lg:gap-6">
       <span className="md:hidden">
         <Logo size="sm" />
       </span>

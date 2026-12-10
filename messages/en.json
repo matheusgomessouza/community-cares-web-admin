@@ -32,7 +32,9 @@
     "password": "Password",
     "forgot": "Forgot password",
     "submit": "Sign in",
-    "submitting": "Signing in…"
+    "submitting": "Signing in…",
+    "errorCredentials": "Wrong username or password.",
+    "errorFailed": "Unable to sign in. Try again."
   },
   "SignUp": {
     "metaTitle": "New administrator — Community Cares Admin",

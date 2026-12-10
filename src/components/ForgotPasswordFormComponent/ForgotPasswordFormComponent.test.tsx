@@ -35,6 +35,21 @@ describe("ForgotPasswordFormComponent", () => {
 		jest.clearAllMocks();
 	});
 
+	it("posts the form and sends 1 request while the first one waits", async () => {
+		mockedAxios.post.mockReturnValue(new Promise(() => {}));
+		renderComponent();
+		expect(screen.getByRole("button", { name: "Send link" }).closest("form")).toHaveAttribute("method", "post");
+
+		submit("admin@example.com");
+		await waitFor(() => expect(mockedAxios.post).toHaveBeenCalledTimes(1));
+		fireEvent.submit(screen.getByLabelText("Email").closest("form") as HTMLFormElement);
+
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: /Send/ })).toHaveAttribute("aria-disabled", "true"),
+		);
+		expect(mockedAxios.post).toHaveBeenCalledTimes(1);
+	});
+
 	it("shows a validation error for an invalid email", async () => {
 		renderComponent();
 		submit("not-an-email");

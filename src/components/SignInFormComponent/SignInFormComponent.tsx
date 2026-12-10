@@ -1,6 +1,7 @@
 "use client";
 
-import axios from "axios";
+import { useState } from "react";
+import axios, { type AxiosError } from "axios";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -26,6 +27,7 @@ export default function SignInFormComponent() {
   });
 
   const router = useRouter();
+  const [failure, setFailure] = useState<string | null>(null);
 
   const signInMutation = useMutation({
     mutationFn: async (data: interfaces.SignInProps) => {
@@ -37,24 +39,35 @@ export default function SignInFormComponent() {
         }
       );
     },
+    // The mutation holds the password in its variables. gcTime 0 and the reset
+    // after each request drop it from the cache.
+    gcTime: 0,
     onSuccess: (response) => {
       if (response.status === 200) {
-        document.cookie = `token=${response.data.token}; Secure`;
+        // Only this app reads the cookie, to send it as a Bearer token, so the
+        // browser never needs to send it on a cross-site request.
+        document.cookie = `token=${response.data.token}; Path=/; Secure; SameSite=Strict`;
         router.push("/validate");
       }
     },
+    // No console.error here: the axios error holds the request body, and the
+    // body holds the password.
     onError: (error) => {
-      console.error("Unable to perform authentication, try again.", error);
+      const status = (error as AxiosError).response?.status;
+      setFailure(t(status === 401 ? "errorCredentials" : "errorFailed"));
     },
   });
 
-  const onSubmit: SubmitHandler<interfaces.SignInProps> = (data) =>
-    signInMutation.mutate(data);
+  const onSubmit: SubmitHandler<interfaces.SignInProps> = (data) => {
+    if (signInMutation.isPending) return;
+    setFailure(null);
+    signInMutation.mutate(data, { onSettled: () => signInMutation.reset() });
+  };
 
   return (
     <>
       <AuthHeader title={t("title")} body={t("body")} />
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
         <TextField
           id="username"
           type="text"
@@ -78,8 +91,8 @@ export default function SignInFormComponent() {
         </div>
         <button
           type="submit"
-          className={buttonClasses("primary", "md", "h-12 w-full text-[15px] disabled:cursor-wait disabled:opacity-70")}
-          disabled={signInMutation.isPending}
+          className={buttonClasses("primary", "md", "h-12 w-full text-[15px] aria-disabled:cursor-wait aria-disabled:opacity-70")}
+          aria-disabled={signInMutation.isPending}
         >
           {signInMutation.isPending ? (
             <>
@@ -90,6 +103,11 @@ export default function SignInFormComponent() {
             t("submit")
           )}
         </button>
+        {failure && (
+          <p role="alert" className="font-sans text-small text-fg">
+            {failure}
+          </p>
+        )}
       </form>
     </>
   );

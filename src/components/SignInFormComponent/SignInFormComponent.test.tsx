@@ -41,7 +41,10 @@ describe("SignInFormComponent", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
 		await waitFor(() => {
-			expect(mockMutate).toHaveBeenCalledWith({ username: "admin", password: "secret" });
+			expect(mockMutate).toHaveBeenCalledWith(
+				{ username: "admin", password: "secret" },
+				expect.objectContaining({ onSettled: expect.any(Function) }),
+			);
 		});
 	});
 });

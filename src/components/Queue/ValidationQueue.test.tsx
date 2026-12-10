@@ -46,6 +46,7 @@ function renderQueue(locale: "pt-BR" | "en" = "pt-BR") {
 describe("ValidationQueue", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockedAxios.get.mockReset();
     document.cookie = "token=abc";
   });
 
@@ -188,6 +189,37 @@ describe("ValidationQueue", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
     expect(mockedAxios.delete).not.toHaveBeenCalled();
+  });
+
+  it("ignores a second refresh while the queue loads, and the button keeps the focus", async () => {
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: [shelter] } });
+    mockedAxios.get.mockReturnValueOnce(new Promise(() => {}));
+    renderQueue();
+
+    await screen.findAllByText("Abrigo São João");
+    const refresh = screen.getByRole("button", { name: "Atualizar fila" });
+    refresh.focus();
+    fireEvent.click(refresh);
+    const busy = await screen.findByRole("button", { name: "Atualizando…" });
+    fireEvent.click(busy);
+
+    expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+    expect(busy).toHaveAttribute("aria-disabled", "true");
+    expect(busy).toHaveFocus();
+  });
+
+  it("sends 1 request for a double click on the refresh button", async () => {
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: [shelter] } });
+    mockedAxios.get.mockReturnValueOnce(new Promise(() => {}));
+    renderQueue();
+
+    await screen.findAllByText("Abrigo São João");
+    const refresh = screen.getByRole("button", { name: "Atualizar fila" });
+    fireEvent.click(refresh);
+    fireEvent.click(refresh);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(mockedAxios.get).toHaveBeenCalledTimes(2);
   });
 
   it("shows the empty state", async () => {

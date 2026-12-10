@@ -53,6 +53,7 @@ export default function ForgotPasswordFormComponent() {
 	});
 
 	const onSubmit: SubmitHandler<interfaces.ForgotPasswordProps> = (data) => {
+		if (requestMutation.isPending) return;
 		setError(null);
 		requestMutation.mutate(data);
 	};
@@ -85,7 +86,7 @@ export default function ForgotPasswordFormComponent() {
 	return (
 		<>
 			<AuthHeader title={t("title")} body={t("body")} />
-			<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+			<form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
 				<TextField
 					id="email"
 					type="email"
@@ -101,8 +102,8 @@ export default function ForgotPasswordFormComponent() {
 				)}
 				<button
 					type="submit"
-					className={buttonClasses("primary", "md", "h-12 w-full text-[15px] disabled:cursor-wait disabled:opacity-70")}
-					disabled={requestMutation.isPending}
+					className={buttonClasses("primary", "md", "h-12 w-full text-[15px] aria-disabled:cursor-wait aria-disabled:opacity-70")}
+					aria-disabled={requestMutation.isPending}
 				>
 					{requestMutation.isPending ? (
 						<>

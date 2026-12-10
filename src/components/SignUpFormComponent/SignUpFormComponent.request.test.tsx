@@ -14,8 +14,10 @@ jest.mock("react-toastify", () => ({
 }));
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 
+let client: QueryClient;
+
 function renderForm() {
-	const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+	client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
 	return renderWithIntl(
 		<QueryClientProvider client={client}>
 			<SignUpFormComponent />
@@ -51,6 +53,29 @@ describe("SignUpFormComponent request", () => {
 			{ headers: { Authorization: "Bearer admin-token" } },
 		);
 		expect(screen.getByLabelText("Senha")).toHaveValue("");
+		await waitFor(() => expect(client.getMutationCache().getAll()).toHaveLength(0));
+	});
+
+	it("posts the form, so the password never goes in the URL without JS", () => {
+		renderForm();
+		expect(screen.getByRole("button", { name: "Criar conta" }).closest("form")).toHaveAttribute("method", "post");
+	});
+
+	it("sends 1 request while the first one waits, and the button keeps the focus", async () => {
+		mockedAxios.post.mockReturnValue(new Promise(() => {}));
+		renderForm();
+
+		fillAndSubmit();
+		const button = await screen.findByRole("button", { name: "Criando conta…" });
+		button.focus();
+		fireEvent.click(button);
+		// handleSubmit is async: wait, or a second request would arrive after the check.
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(mockedAxios.post).toHaveBeenCalledTimes(1);
+		expect(button).toHaveAttribute("aria-disabled", "true");
+		expect(button).not.toBeDisabled();
+		expect(button).toHaveFocus();
 	});
 
 	it("shows a sign-in link when the session ended", async () => {
