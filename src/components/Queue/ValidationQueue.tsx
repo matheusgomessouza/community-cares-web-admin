@@ -159,7 +159,11 @@ export default function ValidationQueue() {
           type="button"
           onClick={refresh}
           aria-disabled={isFetching || sessionEnded}
-          className={buttonClasses("secondary", "md", "shrink-0 self-start px-4 aria-disabled:cursor-wait sm:self-auto")}
+          className={buttonClasses(
+            "secondary",
+            "md",
+            `shrink-0 self-start px-4 sm:self-auto ${sessionEnded ? "aria-disabled:cursor-not-allowed aria-disabled:opacity-60" : "aria-disabled:cursor-wait"}`,
+          )}
         >
           {refreshing ? (
             <>

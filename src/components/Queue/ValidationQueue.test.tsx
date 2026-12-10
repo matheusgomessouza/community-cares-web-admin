@@ -291,6 +291,8 @@ describe("ValidationQueue", () => {
 
     expect(mockedAxios.get).toHaveBeenCalledTimes(1);
     expect(refresh).toHaveAttribute("aria-disabled", "true");
+    expect(refresh.className).toContain("aria-disabled:cursor-not-allowed");
+    expect(refresh.className).not.toContain("aria-disabled:cursor-wait");
   });
 
   it("shows the error state and loads the queue again", async () => {
