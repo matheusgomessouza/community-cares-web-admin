@@ -1,6 +1,7 @@
 "use client";
 
-import axios from "axios";
+import { useState } from "react";
+import axios, { type AxiosError } from "axios";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +10,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useMutation } from "@tanstack/react-query";
 
+import { authHeaders } from "@/components/Admin/authHeaders";
 import { AuthHeader } from "@/components/Auth/AuthShell";
 import { TextField } from "@/components/Auth/TextField";
 import { textLinkClasses } from "@/components/Auth/textLinkClasses";
@@ -22,10 +24,12 @@ export default function SignUpFormComponent() {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<interfaces.SignUpProps>({
     resolver: zodResolver(interfaces.SignUpSchema),
   });
+  const [sessionEnded, setSessionEnded] = useState(false);
 
   const signUpMutation = useMutation({
     mutationFn: async (data: interfaces.SignUpProps) => {
@@ -36,15 +40,21 @@ export default function SignUpFormComponent() {
           username: data.username,
           email: data.email,
           password: data.password,
-        }
+        },
+        authHeaders(),
       );
     },
-    onSuccess: (response) => {
-      if (response.status === 201) toast.success(t("success"));
+    onMutate: () => setSessionEnded(false),
+    onSuccess: () => {
+      toast.success(t("success"));
+      reset();
     },
+    // No console.error here: the axios error holds the request body, and the
+    // body holds the password of the new administrator.
     onError: (error) => {
-      console.error("Unable to create admin account, please try again.", error);
-      toast.error(t("error"));
+      const status = (error as AxiosError).response?.status;
+      if (status === 401) setSessionEnded(true);
+      else toast.error(t(status === 403 ? "errorForbidden" : "error"));
     },
   });
 
@@ -113,13 +123,14 @@ export default function SignUpFormComponent() {
             t("submit")
           )}
         </button>
-        <div aria-hidden="true" className="h-px bg-line" />
-        <p className="text-center font-sans text-small text-fg-secondary">
-          {t("haveAccount")}{" "}
-          <Link href="/" className={textLinkClasses}>
-            {t("signIn")}
-          </Link>
-        </p>
+        {sessionEnded && (
+          <p role="alert" className="font-sans text-small text-fg">
+            {t("errorSession")}{" "}
+            <Link href="/" className={textLinkClasses}>
+              {t("signIn")}
+            </Link>
+          </p>
+        )}
         <ToastContainer />
       </form>
     </>
