@@ -1,5 +1,5 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import axios from "axios";
 
 import { renderWithIntl } from "@/test/intl";
@@ -67,6 +67,42 @@ describe("ResetPasswordFormComponent", () => {
 
 		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
 		expect(screen.getByLabelText("Confirm new password")).toBeInTheDocument();
+	});
+
+	it("checks the token once and keeps the form when the window gets the focus again", async () => {
+		mockedAxios.get
+			.mockResolvedValueOnce({ status: 200, data: { valid: true, expiresAt: "2026-11-05T12:30:00.000Z" } })
+			.mockRejectedValue({ response: { status: 429 } });
+		renderComponent();
+		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+
+		act(() => {
+			focusManager.setFocused(false);
+			focusManager.setFocused(true);
+		});
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		focusManager.setFocused(undefined);
+
+		expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+		expect(screen.getByLabelText("New password")).toBeInTheDocument();
+		expect(screen.queryByText("This link is invalid or expired")).not.toBeInTheDocument();
+	});
+
+	it("checks the token again when the window gets the focus after a failed first check", async () => {
+		mockedAxios.get
+			.mockRejectedValueOnce({ response: { status: 500 } })
+			.mockResolvedValue({ status: 200, data: { valid: true, expiresAt: "2026-11-05T12:30:00.000Z" } });
+		renderComponent();
+		expect(await screen.findByText("This link is invalid or expired")).toBeInTheDocument();
+
+		act(() => {
+			focusManager.setFocused(false);
+			focusManager.setFocused(true);
+		});
+		focusManager.setFocused(undefined);
+
+		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+		expect(mockedAxios.get).toHaveBeenCalledTimes(2);
 	});
 
 	it("shows an error when the passwords do not match", async () => {

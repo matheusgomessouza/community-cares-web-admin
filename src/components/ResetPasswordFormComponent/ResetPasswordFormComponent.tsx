@@ -60,6 +60,11 @@ export default function ResetPasswordFormComponent() {
 		},
 		enabled: token.length > 0,
 		retry: false,
+		// A refetch on each return to the tab used 1 of the 30 checks per 15 min,
+		// and a 429 on that refetch hid the form of a valid link. A valid answer
+		// stays fresh. A failed first check has no data, so a return to the tab
+		// still checks again.
+		staleTime: Infinity,
 	});
 
 	const {
