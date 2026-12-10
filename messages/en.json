@@ -104,6 +104,7 @@
     "bodyEmpty": "No location waits for review now.",
     "bodyLoading": "Loading the queue…",
     "bodyError": "The queue did not load.",
+    "bodySession": "The session ended.",
     "refresh": "Refresh queue",
     "refreshing": "Refreshing…",
     "count": "{count} pending",
@@ -158,6 +159,11 @@
       "title": "Could not load the queue",
       "body": "Check your connection and try again. The submitted locations stay saved.",
       "retry": "Try again"
+    },
+    "session": {
+      "title": "Your session ended",
+      "body": "Sign in again to see and review the queue. The submitted locations stay saved.",
+      "signIn": "Sign in"
     },
     "toast": {
       "approved": "Location approved: {name}.",

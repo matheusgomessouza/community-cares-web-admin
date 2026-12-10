@@ -33,7 +33,8 @@ const shelter = {
 
 function renderQueue(locale: "pt-BR" | "en" = "pt-BR") {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    // The queue sets its own retry rule, so retryDelay 0 keeps the retries fast.
+    defaultOptions: { queries: { retry: false, retryDelay: 0 }, mutations: { retry: false } },
   });
   return renderWithIntl(
     <QueryClientProvider client={queryClient}>
@@ -230,8 +231,73 @@ describe("ValidationQueue", () => {
     expect(screen.getByText("Nenhum local espera análise agora.")).toBeInTheDocument();
   });
 
+  it("sends the admin token when it loads the queue", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [shelter] } });
+    renderQueue();
+
+    await screen.findAllByText("Abrigo São João");
+    expect(mockedAxios.get).toHaveBeenCalledWith(expect.stringMatching(/\/pending-locations$/), {
+      headers: { Authorization: "Bearer abc" },
+    });
+  });
+
+  it.each([401, 403])("asks for a new sign-in when the API answers %s, with no retry", async (status) => {
+    mockedAxios.get.mockRejectedValue({ response: { status } });
+    renderQueue();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Sua sessão terminou");
+    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).not.toBeInTheDocument();
+    expect(screen.getByText("A sessão terminou.")).toBeInTheDocument();
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for a new sign-in when an approval answers 401, and moves the focus to the title", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [shelter] } });
+    mockedAxios.post.mockRejectedValue({ response: { status: 401 } });
+    renderQueue();
+
+    const approve = (await screen.findAllByRole("button", { name: "Aprovar Abrigo São João" }))[0];
+    approve.focus();
+    fireEvent.click(approve);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sua sessão terminou");
+    expect(screen.getByRole("heading", { level: 1, name: "Fila de validação" })).toHaveFocus();
+  });
+
+  it("asks for a new sign-in when a rejection answers 401, and moves the focus to the title", async () => {
+    mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [shelter] } });
+    mockedAxios.delete.mockRejectedValue({ response: { status: 401 } });
+    renderQueue();
+
+    fireEvent.click((await screen.findAllByRole("button", { name: "Rejeitar Abrigo São João" }))[0]);
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Rejeitar local" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sua sessão terminou");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Fila de validação" })).toHaveFocus();
+  });
+
+  it("sends no request from the refresh button after the session ends", async () => {
+    mockedAxios.get.mockRejectedValue({ response: { status: 401 } });
+    renderQueue();
+
+    await screen.findByRole("alert");
+    const refresh = screen.getByRole("button", { name: "Atualizar fila" });
+    fireEvent.click(refresh);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveAttribute("aria-disabled", "true");
+    expect(refresh.className).toContain("aria-disabled:cursor-not-allowed");
+    expect(refresh.className).not.toContain("aria-disabled:cursor-wait");
+  });
+
   it("shows the error state and loads the queue again", async () => {
-    mockedAxios.get.mockRejectedValueOnce(new Error("network"));
+    // The first load and its 3 retries fail.
+    for (let attempt = 0; attempt < 4; attempt++) mockedAxios.get.mockRejectedValueOnce(new Error("network"));
     mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: [shelter] } });
     renderQueue("en");
 

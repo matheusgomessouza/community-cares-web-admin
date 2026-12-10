@@ -104,6 +104,7 @@
     "bodyEmpty": "Nenhum local espera análise agora.",
     "bodyLoading": "Carregando a fila…",
     "bodyError": "A fila não carregou.",
+    "bodySession": "A sessão terminou.",
     "refresh": "Atualizar fila",
     "refreshing": "Atualizando…",
     "count": "{count, plural, one {# pendente} other {# pendentes}}",
@@ -158,6 +159,11 @@
       "title": "Não foi possível carregar a fila",
       "body": "Confira sua conexão e tente de novo. Os locais enviados continuam salvos.",
       "retry": "Tentar de novo"
+    },
+    "session": {
+      "title": "Sua sessão terminou",
+      "body": "Entre de novo para ver e analisar a fila. Os locais enviados continuam salvos.",
+      "signIn": "Entrar"
     },
     "toast": {
       "approved": "Local aprovado: {name}.",

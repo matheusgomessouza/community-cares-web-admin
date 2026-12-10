@@ -2,6 +2,7 @@ import { CheckCheck, CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { buttonClasses } from "@/components/Site/buttonClasses";
+import { Link } from "@/i18n/navigation";
 
 const bar = "rounded bg-neutral-200 motion-safe:animate-pulse";
 
@@ -76,6 +77,26 @@ export function QueueError({ onRetry }: { onRetry: () => void }) {
         >
           {t("retry")}
         </button>
+      </div>
+    </div>
+  );
+}
+
+export function QueueSessionEnded() {
+  const t = useTranslations("Queue.session");
+  return (
+    <div role="alert" className="flex gap-2.5 rounded-md border border-line bg-surface-sunken px-4 py-3.5 text-fg">
+      <CircleAlert aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
+      <div className="flex flex-col gap-0.5 font-sans">
+        <p className="text-small font-bold">{t("title")}</p>
+        <p className="text-caption">{t("body")}</p>
+        {/* Same style as "Tentar de novo": text-fg on surface-sunken passes AA, and text-action does not (4.45:1). */}
+        <Link
+          href="/"
+          className="mt-1 flex min-h-6 items-center self-start text-caption font-bold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus"
+        >
+          {t("signIn")}
+        </Link>
       </div>
     </div>
   );
