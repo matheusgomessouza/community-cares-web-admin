@@ -47,6 +47,13 @@ export default function ValidationQueue() {
   });
   const sessionEnded = mutationSessionEnded || (isError && isSessionError(error));
 
+  // The alert replaces the panel and the row, so the button that had the
+  // focus leaves the page. The focus goes to the title, as after a success.
+  function endSession() {
+    setMutationSessionEnded(true);
+    titleRef.current?.focus();
+  }
+
   const approveMutation = useMutation({
     mutationFn: async (location: interfaces.PendingLocationsProps) => {
       return axios.post(
@@ -75,7 +82,7 @@ export default function ValidationQueue() {
       return queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
     },
     onError: (failure, location) => {
-      if (isSessionError(failure)) setMutationSessionEnded(true);
+      if (isSessionError(failure)) endSession();
       else toast.error(t("toast.approveFailed", { name: location.name }));
     },
   });
@@ -97,7 +104,7 @@ export default function ValidationQueue() {
     onError: (failure, location) => {
       if (isSessionError(failure)) {
         setRejecting(null);
-        setMutationSessionEnded(true);
+        endSession();
       } else toast.error(t("toast.rejectFailed", { name: location.name }));
     },
   });
@@ -119,6 +126,7 @@ export default function ValidationQueue() {
   // cancelRefetch false joins the request in flight. A guard on isFetching
   // reads the last render and let a double click send 2 requests.
   function refresh() {
+    if (sessionEnded) return;
     refetch({ cancelRefetch: false });
   }
 
@@ -150,7 +158,7 @@ export default function ValidationQueue() {
         <button
           type="button"
           onClick={refresh}
-          aria-disabled={isFetching}
+          aria-disabled={isFetching || sessionEnded}
           className={buttonClasses("secondary", "md", "shrink-0 self-start px-4 aria-disabled:cursor-wait sm:self-auto")}
         >
           {refreshing ? (

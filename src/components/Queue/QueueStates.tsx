@@ -1,7 +1,6 @@
 import { CheckCheck, CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { textLinkClasses } from "@/components/Auth/textLinkClasses";
 import { buttonClasses } from "@/components/Site/buttonClasses";
 import { Link } from "@/i18n/navigation";
 
@@ -90,12 +89,14 @@ export function QueueSessionEnded() {
       <CircleAlert aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
       <div className="flex flex-col gap-0.5 font-sans">
         <p className="text-small font-bold">{t("title")}</p>
-        <p className="text-caption">
-          {t("body")}{" "}
-          <Link href="/" className={textLinkClasses}>
-            {t("signIn")}
-          </Link>
-        </p>
+        <p className="text-caption">{t("body")}</p>
+        {/* Same style as "Tentar de novo": text-fg on surface-sunken passes AA, and text-action does not (4.45:1). */}
+        <Link
+          href="/"
+          className="mt-1 flex min-h-6 items-center self-start text-caption font-bold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus"
+        >
+          {t("signIn")}
+        </Link>
       </div>
     </div>
   );
