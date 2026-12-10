@@ -208,6 +208,20 @@ describe("ValidationQueue", () => {
     expect(busy).toHaveFocus();
   });
 
+  it("sends 1 request for a double click on the refresh button", async () => {
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: [shelter] } });
+    mockedAxios.get.mockReturnValueOnce(new Promise(() => {}));
+    renderQueue();
+
+    await screen.findAllByText("Abrigo São João");
+    const refresh = screen.getByRole("button", { name: "Atualizar fila" });
+    fireEvent.click(refresh);
+    fireEvent.click(refresh);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+  });
+
   it("shows the empty state", async () => {
     mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [] } });
     renderQueue();

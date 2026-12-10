@@ -69,6 +69,8 @@ describe("SignUpFormComponent request", () => {
 		const button = await screen.findByRole("button", { name: "Criando conta…" });
 		button.focus();
 		fireEvent.click(button);
+		// handleSubmit is async: wait, or a second request would arrive after the check.
+		await new Promise((resolve) => setTimeout(resolve, 50));
 
 		expect(mockedAxios.post).toHaveBeenCalledTimes(1);
 		expect(button).toHaveAttribute("aria-disabled", "true");

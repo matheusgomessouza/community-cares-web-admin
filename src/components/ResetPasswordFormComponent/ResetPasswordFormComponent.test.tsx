@@ -107,6 +107,28 @@ describe("ResetPasswordFormComponent", () => {
 		expect(mockedAxios.get).toHaveBeenCalledTimes(2);
 	});
 
+	it("sends 1 request while the first one waits", async () => {
+		mockedAxios.get.mockResolvedValue({
+			status: 200,
+			data: { valid: true, expiresAt: "2026-11-05T12:30:00.000Z" },
+		});
+		mockedAxios.post.mockReturnValue(new Promise(() => {}));
+		renderComponent();
+
+		fireEvent.change(await screen.findByLabelText("New password"), {
+			target: { value: "new-password" },
+		});
+		fireEvent.change(screen.getByLabelText("Confirm new password"), {
+			target: { value: "new-password" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Save password" }));
+		await waitFor(() => expect(mockedAxios.post).toHaveBeenCalledTimes(1));
+		fireEvent.submit(screen.getByLabelText("New password").closest("form") as HTMLFormElement);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(mockedAxios.post).toHaveBeenCalledTimes(1);
+	});
+
 	it("shows an error when the passwords do not match", async () => {
 		mockedAxios.get.mockResolvedValue({
 			status: 200,

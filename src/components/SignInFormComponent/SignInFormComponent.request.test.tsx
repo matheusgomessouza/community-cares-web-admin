@@ -53,6 +53,18 @@ describe("SignInFormComponent request", () => {
 		consoleError.mockRestore();
 	});
 
+	it("removes the alert when the administrator tries again", async () => {
+		mockedAxios.post.mockRejectedValueOnce({ response: { status: 401 } });
+		mockedAxios.post.mockReturnValueOnce(new Promise(() => {}));
+		renderForm();
+
+		submit();
+		expect(await screen.findByRole("alert")).toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+
+		await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+	});
+
 	it("shows a general message when the API fails", async () => {
 		mockedAxios.post.mockRejectedValue({ response: { status: 500 } });
 		renderForm();
@@ -82,6 +94,8 @@ describe("SignInFormComponent request", () => {
 		const button = await screen.findByRole("button", { name: "Entrando…" });
 		button.focus();
 		fireEvent.click(button);
+		// handleSubmit is async: wait, or a second request would arrive after the check.
+		await new Promise((resolve) => setTimeout(resolve, 50));
 
 		expect(mockedAxios.post).toHaveBeenCalledTimes(1);
 		expect(button).toHaveAttribute("aria-disabled", "true");

@@ -101,8 +101,10 @@ export default function ValidationQueue() {
   else if (isError) body = t("bodyError");
   else if (locations.length === 0) body = t("bodyEmpty");
 
+  // cancelRefetch false joins the request in flight. A guard on isFetching
+  // reads the last render and let a double click send 2 requests.
   function refresh() {
-    if (!isFetching) refetch();
+    refetch({ cancelRefetch: false });
   }
 
   function openReject(location: interfaces.PendingLocationsProps) {
