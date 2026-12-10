@@ -34,7 +34,8 @@
     "submit": "Entrar",
     "submitting": "Entrando…",
     "errorCredentials": "Usuário ou senha incorretos.",
-    "errorFailed": "Não foi possível entrar. Tente de novo."
+    "errorFailed": "Não foi possível entrar. Tente de novo.",
+    "errorTooMany": "Muitas tentativas sem sucesso. Tente de novo em 15 minutos."
   },
   "SignUp": {
     "metaTitle": "Novo administrador — Community Cares Admin",

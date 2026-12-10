@@ -34,7 +34,8 @@
     "submit": "Sign in",
     "submitting": "Signing in…",
     "errorCredentials": "Wrong username or password.",
-    "errorFailed": "Unable to sign in. Try again."
+    "errorFailed": "Unable to sign in. Try again.",
+    "errorTooMany": "Too many failed attempts. Try again in 15 minutes."
   },
   "SignUp": {
     "metaTitle": "New administrator — Community Cares Admin",

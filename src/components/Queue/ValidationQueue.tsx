@@ -12,13 +12,13 @@ import { buttonClasses } from "@/components/Site/buttonClasses";
 import * as interfaces from "@/types/interfaces";
 import { DetailPanel } from "./DetailPanel";
 import { QueueEmpty, QueueError, QueueSessionEnded, QueueSkeleton } from "./QueueStates";
-import { authHeaders } from "@/components/Admin/authHeaders";
 
 import { QueueTable } from "./QueueTable";
 import { RejectDialog } from "./RejectDialog";
 
 const fetchPendingLocations = async () => {
-  const response = await axios.get(`${process.env.NEXT_PUBLIC_API}/pending-locations`, authHeaders());
+  // The route adds the token from the httpOnly cookie (src/app/api/admin).
+  const response = await axios.get("/api/admin/pending-locations");
   return response.data.payload as interfaces.PendingLocationsProps[];
 };
 
@@ -57,7 +57,7 @@ export default function ValidationQueue() {
   const approveMutation = useMutation({
     mutationFn: async (location: interfaces.PendingLocationsProps) => {
       return axios.post(
-        `${process.env.NEXT_PUBLIC_API}/locations`,
+        "/api/admin/locations",
         {
           id: location.id,
           name: location.name,
@@ -70,7 +70,6 @@ export default function ValidationQueue() {
           },
           image_url: location.image_url,
         },
-        authHeaders(),
       );
     },
     onSuccess: (_response, location) => {
@@ -89,10 +88,7 @@ export default function ValidationQueue() {
 
   const deleteMutation = useMutation({
     mutationFn: async (location: interfaces.PendingLocationsProps) => {
-      return axios.delete(
-        `${process.env.NEXT_PUBLIC_API}/pending-locations/${location.id}`,
-        authHeaders(),
-      );
+      return axios.delete(`/api/admin/pending-locations/${location.id}`);
     },
     onSuccess: (_response, location) => {
       toast.success(t("toast.rejected", { name: location.name }));

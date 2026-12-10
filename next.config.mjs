@@ -2,8 +2,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-// The reset link carries the token in the query string. No referrer keeps the
-// token out of the requests to other hosts.
+// Reset links sent before the "#token=" format carry the token in the query
+// string. No referrer keeps the token out of the requests to other hosts.
 const noReferrer = [{ key: "Referrer-Policy", value: "no-referrer" }];
 
 // No other site may show the admin in a frame. The sign-in and the new

@@ -37,21 +37,21 @@ function fillAndSubmit() {
 describe("SignUpFormComponent request", () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
-		document.cookie = "token=admin-token";
 	});
 
-	it("sends the admin token and clears the form after the account exists", async () => {
+	it("sends the form through the admin route and clears it after the account exists", async () => {
 		mockedAxios.post.mockResolvedValue({ status: 201, data: {} });
 		renderForm();
 
 		fillAndSubmit();
 
 		await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Conta de administrador criada."));
-		expect(mockedAxios.post).toHaveBeenCalledWith(
-			expect.stringMatching(/\/admin-users$/),
-			{ name: "Ana", username: "ana", email: "ana@example.com", password: "senha-da-ana" },
-			{ headers: { Authorization: "Bearer admin-token" } },
-		);
+		expect(mockedAxios.post).toHaveBeenCalledWith("/api/admin/admin-users", {
+			name: "Ana",
+			username: "ana",
+			email: "ana@example.com",
+			password: "senha-da-ana",
+		});
 		expect(screen.getByLabelText("Senha")).toHaveValue("");
 		await waitFor(() => expect(client.getMutationCache().getAll()).toHaveLength(0));
 	});

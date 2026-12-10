@@ -10,7 +10,6 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useMutation } from "@tanstack/react-query";
 
-import { authHeaders } from "@/components/Admin/authHeaders";
 import { AuthHeader } from "@/components/Auth/AuthShell";
 import { TextField } from "@/components/Auth/TextField";
 import { textLinkClasses } from "@/components/Auth/textLinkClasses";
@@ -34,14 +33,13 @@ export default function SignUpFormComponent() {
   const signUpMutation = useMutation({
     mutationFn: async (data: interfaces.SignUpProps) => {
       return axios.post(
-        `${process.env.NEXT_PUBLIC_API}/admin-users`,
+        "/api/admin/admin-users",
         {
           name: data.name,
           username: data.username,
           email: data.email,
           password: data.password,
         },
-        authHeaders(),
       );
     },
     // The mutation holds the new password in its variables. gcTime 0 and the

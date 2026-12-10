@@ -1,0 +1,12 @@
+export const SESSION_COOKIE = "admin_token";
+
+// The API signs the admin access token for 15 min and the admin has no
+// refresh, so the cookie ends with the token.
+export const SESSION_MAX_AGE_SECONDS = 15 * 60;
+
+export function isCompactJws(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)
+  );
+}

@@ -31,30 +31,31 @@ export default function SignInFormComponent() {
 
   const signInMutation = useMutation({
     mutationFn: async (data: interfaces.SignInProps) => {
-      return axios.post(
+      const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API}/admin-users/authenticate`,
         {
           username: data.username,
           password: data.password,
         }
       );
+      // The route stores the token in an httpOnly cookie. The function
+      // returns nothing, so the mutation state never holds the token or the
+      // refresh token of the answer.
+      await axios.post("/api/session", { token: response.data.token });
     },
     // The mutation holds the password in its variables. gcTime 0 and the reset
     // after each request drop it from the cache.
     gcTime: 0,
-    onSuccess: (response) => {
-      if (response.status === 200) {
-        // Only this app reads the cookie, to send it as a Bearer token, so the
-        // browser never needs to send it on a cross-site request.
-        document.cookie = `token=${response.data.token}; Path=/; Secure; SameSite=Strict`;
-        router.push("/validate");
-      }
+    onSuccess: () => {
+      router.push("/validate");
     },
     // No console.error here: the axios error holds the request body, and the
     // body holds the password.
     onError: (error) => {
       const status = (error as AxiosError).response?.status;
-      setFailure(t(status === 401 ? "errorCredentials" : "errorFailed"));
+      setFailure(
+        t(status === 401 ? "errorCredentials" : status === 429 ? "errorTooMany" : "errorFailed"),
+      );
     },
   });
 

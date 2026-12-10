@@ -74,16 +74,44 @@ describe("SignInFormComponent request", () => {
 		expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível entrar. Tente de novo.");
 	});
 
-	it("keeps the token cookie on this site only and opens the queue", async () => {
+	it("gives the token to the session route, writes no cookie from the page and opens the queue", async () => {
 		const setCookie = jest.spyOn(Document.prototype, "cookie", "set");
-		mockedAxios.post.mockResolvedValue({ status: 200, data: { token: "jwt-value" } });
+		mockedAxios.post.mockResolvedValueOnce({
+			status: 200,
+			data: { token: "aaa.bbb.ccc", refresh_token: "rrr.sss.ttt" },
+		});
+		mockedAxios.post.mockResolvedValueOnce({ status: 200, data: { ok: true } });
 		renderForm();
 
 		submit();
 
 		await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith("/validate"));
-		expect(setCookie).toHaveBeenCalledWith("token=jwt-value; Path=/; Secure; SameSite=Strict");
+		expect(mockedAxios.post).toHaveBeenNthCalledWith(2, "/api/session", { token: "aaa.bbb.ccc" });
+		expect(setCookie).not.toHaveBeenCalled();
+		await waitFor(() => expect(client.getMutationCache().getAll()).toHaveLength(0));
 		setCookie.mockRestore();
+	});
+
+	it("does not open the queue when the session route fails", async () => {
+		mockedAxios.post.mockResolvedValueOnce({ status: 200, data: { token: "aaa.bbb.ccc" } });
+		mockedAxios.post.mockRejectedValueOnce({ response: { status: 400 } });
+		renderForm();
+
+		submit();
+
+		expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível entrar. Tente de novo.");
+		expect(mockRouter.push).not.toHaveBeenCalled();
+	});
+
+	it("asks to wait after too many failed sign-ins", async () => {
+		mockedAxios.post.mockRejectedValue({ response: { status: 429 } });
+		renderForm();
+
+		submit();
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"Muitas tentativas sem sucesso. Tente de novo em 15 minutos.",
+		);
 	});
 
 	it("sends 1 request while the first one waits, and the button keeps the focus", async () => {
