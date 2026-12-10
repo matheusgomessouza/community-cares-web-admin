@@ -44,6 +44,9 @@ export default function SignUpFormComponent() {
         authHeaders(),
       );
     },
+    // The mutation holds the new password in its variables. gcTime 0 and the
+    // reset after each request drop it from the cache.
+    gcTime: 0,
     onMutate: () => setSessionEnded(false),
     onSuccess: () => {
       toast.success(t("success"));
@@ -58,15 +61,17 @@ export default function SignUpFormComponent() {
     },
   });
 
-  const onSubmit: SubmitHandler<interfaces.SignUpProps> = (data) =>
-    signUpMutation.mutate(data);
+  const onSubmit: SubmitHandler<interfaces.SignUpProps> = (data) => {
+    if (signUpMutation.isPending) return;
+    signUpMutation.mutate(data, { onSettled: () => signUpMutation.reset() });
+  };
 
   const message = (key?: string) => (key ? tv(key) : undefined);
 
   return (
     <>
       <AuthHeader title={t("title")} body={t("body")} />
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
         <TextField
           id="name"
           type="text"
@@ -111,8 +116,8 @@ export default function SignUpFormComponent() {
         />
         <button
           type="submit"
-          className={buttonClasses("primary", "md", "h-12 w-full text-[15px] disabled:cursor-wait disabled:opacity-70")}
-          disabled={signUpMutation.isPending}
+          className={buttonClasses("primary", "md", "h-12 w-full text-[15px] aria-disabled:cursor-wait aria-disabled:opacity-70")}
+          aria-disabled={signUpMutation.isPending}
         >
           {signUpMutation.isPending ? (
             <>

@@ -32,7 +32,9 @@
     "password": "Senha",
     "forgot": "Esqueci a senha",
     "submit": "Entrar",
-    "submitting": "Entrando…"
+    "submitting": "Entrando…",
+    "errorCredentials": "Usuário ou senha incorretos.",
+    "errorFailed": "Não foi possível entrar. Tente de novo."
   },
   "SignUp": {
     "metaTitle": "Novo administrador — Community Cares Admin",

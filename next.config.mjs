@@ -6,10 +6,18 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 // token out of the requests to other hosts.
 const noReferrer = [{ key: "Referrer-Policy", value: "no-referrer" }];
 
+// No other site may show the admin in a frame. The sign-in and the new
+// administrator form would be open to clickjacking.
+const noFraming = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async headers() {
     return [
+      { source: "/:path*", headers: noFraming },
       { source: "/reset-password", headers: noReferrer },
       { source: "/en/reset-password", headers: noReferrer },
     ];

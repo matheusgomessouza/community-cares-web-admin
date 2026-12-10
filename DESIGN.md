@@ -83,6 +83,10 @@ Tailwind class. Do not write a hex value in a component.
 - Toasts and form messages use `role="status"` or `role="alert"`.
 - If the API answers 401 to "Novo administrador", the form keeps the values and
   shows an alert with an "Entrar" link. A 403 shows a toast.
+- If the sign-in fails, the form shows an alert under the button: "Usuário ou
+  senha incorretos." for a 401, and a general message for other failures.
+- Every form uses `method="post"`. Without JS, the browser then sends the
+  password in the request body and not in the URL.
 - Each screen has one `h1`.
 
 ## Language

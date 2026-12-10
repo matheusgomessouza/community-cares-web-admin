@@ -48,8 +48,8 @@ export function QueueEmpty({ onRefresh, refreshing }: { onRefresh: () => void; r
         <button
           type="button"
           onClick={onRefresh}
-          disabled={refreshing}
-          className={buttonClasses("secondary", "md", "mt-2 px-4 disabled:cursor-wait disabled:opacity-70")}
+          aria-disabled={refreshing}
+          className={buttonClasses("secondary", "md", "mt-2 px-4 aria-disabled:cursor-wait aria-disabled:opacity-70")}
         >
           {refreshing ? t("refreshing") : t("refresh")}
         </button>

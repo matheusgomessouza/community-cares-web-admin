@@ -82,6 +82,9 @@ export default function ResetPasswordFormComponent() {
 				{ token, password: data.password },
 			);
 		},
+		// The mutation holds the new password in its variables. gcTime 0 and the
+		// reset after each request drop it from the cache.
+		gcTime: 0,
 		onSuccess: () => {
 			setDone(true);
 		},
@@ -99,8 +102,9 @@ export default function ResetPasswordFormComponent() {
 	});
 
 	const onSubmit: SubmitHandler<interfaces.ResetPasswordProps> = (data) => {
+		if (resetMutation.isPending) return;
 		setFeedback(null);
-		resetMutation.mutate(data);
+		resetMutation.mutate(data, { onSettled: () => resetMutation.reset() });
 	};
 
 	if (done) {
@@ -141,7 +145,7 @@ export default function ResetPasswordFormComponent() {
 	return (
 		<>
 			<AuthHeader title={t("title")} body={t("body")} />
-			<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+			<form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
 				<TextField
 					id="new-password"
 					type="password"
@@ -166,8 +170,8 @@ export default function ResetPasswordFormComponent() {
 				)}
 				<button
 					type="submit"
-					className={buttonClasses("primary", "md", `${fullButton} disabled:cursor-wait disabled:opacity-70`)}
-					disabled={resetMutation.isPending}
+					className={buttonClasses("primary", "md", `${fullButton} aria-disabled:cursor-wait aria-disabled:opacity-70`)}
+					aria-disabled={resetMutation.isPending}
 				>
 					{resetMutation.isPending ? (
 						<>

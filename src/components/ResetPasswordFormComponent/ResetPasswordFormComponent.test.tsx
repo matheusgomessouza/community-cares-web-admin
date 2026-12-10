@@ -15,8 +15,10 @@ jest.mock("next/navigation", () => ({
 }));
 jest.mock("@/i18n/navigation", () => require("@/i18n/__mocks__/navigation"));
 
+let queryClient: QueryClient;
+
 function renderComponent() {
-	const queryClient = new QueryClient({
+	queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false },
 			mutations: { retry: false },
@@ -140,6 +142,7 @@ describe("ResetPasswordFormComponent", () => {
 		fireEvent.change(screen.getByLabelText("Confirm new password"), {
 			target: { value: "new-password" },
 		});
+		expect(screen.getByRole("button", { name: "Save password" }).closest("form")).toHaveAttribute("method", "post");
 		fireEvent.click(
 			screen.getByRole("button", { name: "Save password" }),
 		);
@@ -155,6 +158,7 @@ describe("ResetPasswordFormComponent", () => {
 		await waitFor(() => {
 			expect(screen.getByRole("heading", { level: 1, name: "Password changed" })).toHaveFocus();
 		});
+		await waitFor(() => expect(queryClient.getMutationCache().getAll()).toHaveLength(0));
 	});
 	it("offers a new link when the token is missing", () => {
 		mockSearchParams = new URLSearchParams();

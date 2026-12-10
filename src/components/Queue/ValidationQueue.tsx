@@ -64,8 +64,7 @@ export default function ValidationQueue() {
       // reloads, so a second click cannot approve the same location again.
       return queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
     },
-    onError: (error, location) => {
-      console.error("Unable to perform request, please try again", error);
+    onError: (_error, location) => {
       toast.error(t("toast.approveFailed", { name: location.name }));
     },
   });
@@ -84,8 +83,7 @@ export default function ValidationQueue() {
       titleRef.current?.focus();
       return queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
     },
-    onError: (error, location) => {
-      console.error("Unable to perform request, please try again", error);
+    onError: (_error, location) => {
       toast.error(t("toast.rejectFailed", { name: location.name }));
     },
   });
@@ -102,6 +100,10 @@ export default function ValidationQueue() {
   if (isLoading) body = t("bodyLoading");
   else if (isError) body = t("bodyError");
   else if (locations.length === 0) body = t("bodyEmpty");
+
+  function refresh() {
+    if (!isFetching) refetch();
+  }
 
   function openReject(location: interfaces.PendingLocationsProps) {
     rejectTriggerRef.current = document.activeElement as HTMLElement | null;
@@ -130,9 +132,9 @@ export default function ValidationQueue() {
         </div>
         <button
           type="button"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className={buttonClasses("secondary", "md", "shrink-0 self-start px-4 disabled:cursor-wait sm:self-auto")}
+          onClick={refresh}
+          aria-disabled={isFetching}
+          className={buttonClasses("secondary", "md", "shrink-0 self-start px-4 aria-disabled:cursor-wait sm:self-auto")}
         >
           {refreshing ? (
             <>
@@ -148,9 +150,9 @@ export default function ValidationQueue() {
       {isLoading ? (
         <QueueSkeleton />
       ) : isError ? (
-        <QueueError onRetry={() => refetch()} />
+        <QueueError onRetry={refresh} />
       ) : locations.length === 0 || !selected ? (
-        <QueueEmpty onRefresh={() => refetch()} refreshing={refreshing} />
+        <QueueEmpty onRefresh={refresh} refreshing={refreshing} />
       ) : (
         <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
           <div className="flex min-w-0 flex-1 flex-col gap-4">
