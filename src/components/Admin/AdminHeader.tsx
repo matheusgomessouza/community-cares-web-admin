@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 type Props = { current: "queue" | "newAdmin" };
 
 const navLinkClasses =
-  "flex h-10 items-center rounded-md px-3 font-sans text-small font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus";
+  "flex h-10 items-center whitespace-nowrap rounded-md px-3 font-sans text-small font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus";
 
 export function AdminHeader({ current }: Props) {
   const t = useTranslations("Admin");
