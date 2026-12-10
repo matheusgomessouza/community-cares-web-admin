@@ -1,6 +1,6 @@
 "use client";
 
-import axios from "axios";
+import axios, { type AxiosError } from "axios";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -11,16 +11,23 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { buttonClasses } from "@/components/Site/buttonClasses";
 import * as interfaces from "@/types/interfaces";
 import { DetailPanel } from "./DetailPanel";
-import { QueueEmpty, QueueError, QueueSkeleton } from "./QueueStates";
+import { QueueEmpty, QueueError, QueueSessionEnded, QueueSkeleton } from "./QueueStates";
 import { authHeaders } from "@/components/Admin/authHeaders";
 
 import { QueueTable } from "./QueueTable";
 import { RejectDialog } from "./RejectDialog";
 
 const fetchPendingLocations = async () => {
-  const response = await axios.get(`${process.env.NEXT_PUBLIC_API}/pending-locations`);
+  const response = await axios.get(`${process.env.NEXT_PUBLIC_API}/pending-locations`, authHeaders());
   return response.data.payload as interfaces.PendingLocationsProps[];
 };
+
+// The admin token lasts 15 min and the admin has no refresh. A retry or a
+// "Tentar de novo" cannot fix a 401, only a new sign-in can.
+function isSessionError(error: unknown) {
+  const status = (error as AxiosError | null)?.response?.status;
+  return status === 401 || status === 403;
+}
 
 export default function ValidationQueue() {
   const t = useTranslations("Queue");
@@ -28,14 +35,17 @@ export default function ValidationQueue() {
   const [selectedId, setSelectedId] = useState<number>();
   const [rejecting, setRejecting] = useState<interfaces.PendingLocationsProps | null>(null);
   const [focusPanel, setFocusPanel] = useState(0);
+  const [mutationSessionEnded, setMutationSessionEnded] = useState(false);
   const panelHeadingRef = useRef<HTMLHeadingElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const rejectTriggerRef = useRef<HTMLElement | null>(null);
 
-  const { data: locations = [], isLoading, isError, isFetching, refetch } = useQuery({
+  const { data: locations = [], isLoading, isError, error, isFetching, refetch } = useQuery({
     queryKey: ["pendingLocations"],
     queryFn: fetchPendingLocations,
+    retry: (failureCount, failure) => !isSessionError(failure) && failureCount < 3,
   });
+  const sessionEnded = mutationSessionEnded || (isError && isSessionError(error));
 
   const approveMutation = useMutation({
     mutationFn: async (location: interfaces.PendingLocationsProps) => {
@@ -64,8 +74,9 @@ export default function ValidationQueue() {
       // reloads, so a second click cannot approve the same location again.
       return queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
     },
-    onError: (_error, location) => {
-      toast.error(t("toast.approveFailed", { name: location.name }));
+    onError: (failure, location) => {
+      if (isSessionError(failure)) setMutationSessionEnded(true);
+      else toast.error(t("toast.approveFailed", { name: location.name }));
     },
   });
 
@@ -83,8 +94,11 @@ export default function ValidationQueue() {
       titleRef.current?.focus();
       return queryClient.invalidateQueries({ queryKey: ["pendingLocations"] });
     },
-    onError: (_error, location) => {
-      toast.error(t("toast.rejectFailed", { name: location.name }));
+    onError: (failure, location) => {
+      if (isSessionError(failure)) {
+        setRejecting(null);
+        setMutationSessionEnded(true);
+      } else toast.error(t("toast.rejectFailed", { name: location.name }));
     },
   });
 
@@ -97,7 +111,8 @@ export default function ValidationQueue() {
   const refreshing = isFetching && !isLoading;
 
   let body = t("body", { count: locations.length });
-  if (isLoading) body = t("bodyLoading");
+  if (sessionEnded) body = t("bodySession");
+  else if (isLoading) body = t("bodyLoading");
   else if (isError) body = t("bodyError");
   else if (locations.length === 0) body = t("bodyEmpty");
 
@@ -149,7 +164,9 @@ export default function ValidationQueue() {
         </button>
       </div>
 
-      {isLoading ? (
+      {sessionEnded ? (
+        <QueueSessionEnded />
+      ) : isLoading ? (
         <QueueSkeleton />
       ) : isError ? (
         <QueueError onRetry={refresh} />

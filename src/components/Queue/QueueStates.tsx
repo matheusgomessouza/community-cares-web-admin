@@ -1,7 +1,9 @@
 import { CheckCheck, CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { textLinkClasses } from "@/components/Auth/textLinkClasses";
 import { buttonClasses } from "@/components/Site/buttonClasses";
+import { Link } from "@/i18n/navigation";
 
 const bar = "rounded bg-neutral-200 motion-safe:animate-pulse";
 
@@ -76,6 +78,24 @@ export function QueueError({ onRetry }: { onRetry: () => void }) {
         >
           {t("retry")}
         </button>
+      </div>
+    </div>
+  );
+}
+
+export function QueueSessionEnded() {
+  const t = useTranslations("Queue.session");
+  return (
+    <div role="alert" className="flex gap-2.5 rounded-md border border-line bg-surface-sunken px-4 py-3.5 text-fg">
+      <CircleAlert aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
+      <div className="flex flex-col gap-0.5 font-sans">
+        <p className="text-small font-bold">{t("title")}</p>
+        <p className="text-caption">
+          {t("body")}{" "}
+          <Link href="/" className={textLinkClasses}>
+            {t("signIn")}
+          </Link>
+        </p>
       </div>
     </div>
   );
