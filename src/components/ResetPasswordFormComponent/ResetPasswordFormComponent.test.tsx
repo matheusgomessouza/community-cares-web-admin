@@ -96,6 +96,41 @@ describe("ResetPasswordFormComponent", () => {
 		},
 	);
 
+	it("works with the token of the URL when the browser blocks the session storage", async () => {
+		const storage = Object.getOwnPropertyDescriptor(window, "sessionStorage")!;
+		Object.defineProperty(window, "sessionStorage", {
+			configurable: true,
+			get() {
+				throw new DOMException("The site data is blocked.", "SecurityError");
+			},
+		});
+		try {
+			renderComponent();
+
+			expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+			expect(validateCalls()).toEqual([[expect.stringContaining("/validate"), { token: "raw-token" }]]);
+			expect(window.location.href).not.toContain("raw-token");
+		} finally {
+			Object.defineProperty(window, "sessionStorage", storage);
+		}
+	});
+
+	it("forgets a token that the API refuses", async () => {
+		validateAnswer = () => Promise.reject({ response: { status: 400 } });
+		renderComponent();
+
+		expect(await screen.findByText("This link is invalid or expired")).toBeInTheDocument();
+		expect(window.sessionStorage.length).toBe(0);
+	});
+
+	it("keeps the token in the tab when the API fails for another reason", async () => {
+		validateAnswer = () => Promise.reject({ response: { status: 500 } });
+		renderComponent();
+
+		expect(await screen.findByText("This link is invalid or expired")).toBeInTheDocument();
+		expect(window.sessionStorage.getItem("reset-password-token")).toBe("raw-token");
+	});
+
 	it("gives Next.js a null history state, so its router state also drops the token", async () => {
 		renderComponent("/reset-password#token=raw-token", { state: { __NA: true, tree: "/reset-password#token=raw-token" } });
 

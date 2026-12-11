@@ -32,29 +32,48 @@ function readTokenFromUrl(): string | null {
 	return fromHash ?? new URLSearchParams(window.location.search).get("token");
 }
 
-// The token leaves the address bar, so the browser history does not keep a
-// link that works for 30 min. The tab keeps it, because the effect runs twice
-// in StrictMode and the page mounts again after a language switch: both read
-// an address bar with no token.
+// The token leaves the address bar, so the URLs of the browser history do not
+// keep a link that works for 30 min. The tab keeps it, because the effect runs
+// twice in StrictMode and the page mounts again after a language switch: both
+// read an address bar with no token.
 const TOKEN_KEY = "reset-password-token";
+
+// A browser that blocks all site data throws on sessionStorage. The page then
+// works with the token of the URL, and a language switch needs the link again.
+function readStoredToken(): string {
+	try {
+		return window.sessionStorage.getItem(TOKEN_KEY) ?? "";
+	} catch {
+		return "";
+	}
+}
+
+function storeToken(token: string) {
+	try {
+		if (token) window.sessionStorage.setItem(TOKEN_KEY, token);
+		else window.sessionStorage.removeItem(TOKEN_KEY);
+	} catch {
+		// See readStoredToken.
+	}
+}
+
+function forgetToken() {
+	storeToken("");
+}
 
 function takeToken(): string {
 	const fromUrl = readTokenFromUrl();
-	if (fromUrl === null) return window.sessionStorage.getItem(TOKEN_KEY) ?? "";
+	if (fromUrl === null) return readStoredToken();
 
-	if (fromUrl) window.sessionStorage.setItem(TOKEN_KEY, fromUrl);
-	else window.sessionStorage.removeItem(TOKEN_KEY);
-	// With null, Next.js also updates its router state, which keeps the URL
-	// for useSearchParams and the language switcher.
+	storeToken(fromUrl);
+	// With null, Next.js also updates the URL that useSearchParams and the
+	// language switcher read. Its internal tree in history.state still has
+	// the first URL, and no public API changes that tree.
 	window.history.replaceState(null, "", window.location.pathname);
 	return fromUrl;
 }
 
-function forgetToken() {
-	window.sessionStorage.removeItem(TOKEN_KEY);
-}
-
-async function validateToken(token: string): Promise<ValidationResponse> {
+async function checkToken(token: string): Promise<ValidationResponse> {
 	try {
 		const response = await axios.post(`${resetApi}/validate`, { token });
 		return response.data;
@@ -64,6 +83,17 @@ async function validateToken(token: string): Promise<ValidationResponse> {
 		if ((error as AxiosError)?.response?.status !== 404) throw error;
 		const response = await axios.get(`${resetApi}/validate`, { params: { token } });
 		return response.data;
+	}
+}
+
+async function validateToken(token: string): Promise<ValidationResponse> {
+	try {
+		return await checkToken(token);
+	} catch (error) {
+		// The API answers 400 for an unknown, used or expired token. A later
+		// visit in this tab must not check that token again.
+		if ((error as AxiosError)?.response?.status === 400) forgetToken();
+		throw error;
 	}
 }
 

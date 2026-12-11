@@ -71,8 +71,9 @@ Tailwind class. Do not write a hex value in a component.
 - A screen that replaces a form after an action (e-mail sent, password
   changed) moves the focus to its `h1`.
 - The reset page moves the token from the address bar to the session storage
-  of the tab. The token then survives a language switch, and the browser
-  history does not keep it. The language switcher keeps the query string.
+  of the tab. The token then survives a language switch, and the URLs of the
+  browser history do not show it. The language switcher keeps the query
+  string.
 - The reject dialog is a modal dialog. Opening moves the focus to
   "Cancelar", because the other action cannot be undone. Tab stays inside the
   dialog. Escape and "Cancelar" close it and return the focus to the button
