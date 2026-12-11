@@ -19,7 +19,7 @@ const kitchen = {
   address: "Rua dos Caiçaras, 245",
   contact: "+55 47 99999-9999",
   coords: { latitude: "-26.91931", longitude: "-49.06622" },
-  image_url: "https://bucket.s3.sa-east-1.amazonaws.com/locations/a.webp",
+  image_url: "https://bucket.s3.sa-east-1.amazonaws.com/locations/0b6a3c1e-4f2d-4a8b-9c3d-1e2f3a4b5c6d.webp",
 };
 const shelter = {
   id: 2,

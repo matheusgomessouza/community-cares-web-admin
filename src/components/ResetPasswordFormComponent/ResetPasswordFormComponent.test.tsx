@@ -4,7 +4,7 @@ import axios from "axios";
 import { StrictMode } from "react";
 
 import { renderWithIntl } from "@/test/intl";
-import ResetPasswordFormComponent from "./ResetPasswordFormComponent";
+import ResetPasswordFormComponent, { forgetToken } from "./ResetPasswordFormComponent";
 
 jest.mock("axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -59,6 +59,7 @@ function fillPasswords(first: string, second = first) {
 describe("ResetPasswordFormComponent", () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
+		forgetToken();
 		window.sessionStorage.clear();
 		validateAnswer = () => Promise.resolve(valid);
 		confirmAnswer = () => new Promise(() => {});
@@ -112,6 +113,31 @@ describe("ResetPasswordFormComponent", () => {
 			expect(window.location.href).not.toContain("raw-token");
 		} finally {
 			Object.defineProperty(window, "sessionStorage", storage);
+		}
+	});
+
+	it.each([
+		["StrictMode runs the effect twice", false],
+		["the page mounts again after a language switch", true],
+	])("keeps the token when %s and the storage throws", async (_name, remount) => {
+		const setItem = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+			throw new DOMException("The site data is blocked.", "SecurityError");
+		});
+		try {
+			const first = renderComponent(undefined, { strict: true });
+			await screen.findByLabelText("New password");
+			if (remount) {
+				first.unmount();
+				renderComponent("/en/reset-password");
+				expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+			}
+
+			expect(validateCalls().length).toBeGreaterThan(0);
+			for (const call of validateCalls()) {
+				expect(call).toEqual([expect.stringContaining("/validate"), { token: "raw-token" }]);
+			}
+		} finally {
+			setItem.mockRestore();
 		}
 	});
 

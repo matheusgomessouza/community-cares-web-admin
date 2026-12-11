@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Montserrat, Shrikhand } from "next/font/google";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
+import { moveResetTokenScript } from "@/lib/reset-token-script";
 import Providers from "../providers";
 import "../globals.css";
 
@@ -23,9 +25,9 @@ type Props = {
   params: { locale: string };
 };
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+// The middleware makes a new nonce for each request, and a page built at
+// deploy time would have scripts without it.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params: { locale },
@@ -43,9 +45,19 @@ export default async function LocaleLayout({ children, params: { locale } }: Pro
   }
   setRequestLocale(locale);
   const messages = await getMessages();
+  const nonce = headers().get("x-nonce") ?? undefined;
 
   return (
     <html lang={locale}>
+      <head>
+        <script
+          nonce={nonce}
+          // The browser hides the nonce attribute after parsing, so React
+          // sees a different value during hydration.
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: moveResetTokenScript }}
+        />
+      </head>
       <body className={`${montserrat.variable} ${shrikhand.variable} min-h-screen`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>{children}</Providers>

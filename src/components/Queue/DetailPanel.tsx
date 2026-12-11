@@ -4,22 +4,11 @@ import { forwardRef } from "react";
 
 import { textLinkClasses } from "@/components/Auth/textLinkClasses";
 import { buttonClasses } from "@/components/Site/buttonClasses";
+import { isStoredImageUrl } from "@/lib/stored-image-url";
 import * as interfaces from "@/types/interfaces";
 import { TypeBadge } from "./TypeBadge";
 
 const CHECKLIST = ["address", "contact", "photo"] as const;
-
-// The submitter controls image_url. A foreign host would get the request of the
-// administrator's browser, with the IP address, so only an https URL on S3 loads.
-function isS3Url(value?: string | null): value is string {
-  if (!value) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.endsWith(".amazonaws.com");
-  } catch {
-    return false;
-  }
-}
 
 type Props = {
   location: interfaces.PendingLocationsProps;
@@ -47,7 +36,7 @@ export const DetailPanel = forwardRef<HTMLHeadingElement, Props>(function Detail
       className="w-full self-start overflow-hidden rounded-lg border border-line bg-surface-raised xl:sticky xl:top-6 xl:w-[440px] xl:shrink-0"
     >
       <div className="relative flex h-[200px] items-center justify-center bg-neutral-100">
-        {isS3Url(location.image_url) ? (
+        {isStoredImageUrl(location.image_url) ? (
           // eslint-disable-next-line @next/next/no-img-element -- next/image needs a fixed list of hosts, and the bucket host is not in the admin config.
           <img
             src={location.image_url}
