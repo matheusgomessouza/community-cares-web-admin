@@ -13,6 +13,7 @@ import { TextField } from "@/components/Auth/TextField";
 import { textLinkClasses } from "@/components/Auth/textLinkClasses";
 import { buttonClasses } from "@/components/Site/buttonClasses";
 import { Link } from "@/i18n/navigation";
+import { RESET_TOKEN_KEY } from "@/lib/reset-token-script";
 import * as interfaces from "@/types/interfaces";
 
 type ValidationResponse = {
@@ -25,9 +26,8 @@ const fullButton = "h-12 w-full text-[15px]";
 const resetApi = `${process.env.NEXT_PUBLIC_API}/admin-users/password-reset`;
 
 // The reset e-mail puts the token after "#", so the request URL and the
-// Vercel request log do not have it. Next.js 14 still sends its first URL,
-// with the "#" part, in the Next-Router-State-Tree header of RSC requests to
-// this origin. Links sent before that change put it in "?token=".
+// Vercel request log do not have it. Links sent before that change put it in
+// "?token=".
 function readTokenFromUrl(): string | null {
 	const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("token");
 	return fromHash ?? new URLSearchParams(window.location.search).get("token");
@@ -37,28 +37,32 @@ function readTokenFromUrl(): string | null {
 // keep a link that works for 30 min. The tab keeps it, because the effect runs
 // twice in StrictMode and the page mounts again after a language switch: both
 // read an address bar with no token.
-const TOKEN_KEY = "reset-password-token";
+const TOKEN_KEY = RESET_TOKEN_KEY;
 
-// A browser that blocks all site data throws on sessionStorage. The page then
-// works with the token of the URL, and a language switch needs the link again.
+// A browser that blocks site data throws on sessionStorage. The token then
+// stays in this module until the tab loads another document. Without this
+// copy, the second StrictMode run and a language switch found no token.
+let tokenInMemory = "";
+
 function readStoredToken(): string {
 	try {
-		return window.sessionStorage.getItem(TOKEN_KEY) ?? "";
+		return window.sessionStorage.getItem(TOKEN_KEY) ?? tokenInMemory;
 	} catch {
-		return "";
+		return tokenInMemory;
 	}
 }
 
 function storeToken(token: string) {
+	tokenInMemory = token;
 	try {
 		if (token) window.sessionStorage.setItem(TOKEN_KEY, token);
 		else window.sessionStorage.removeItem(TOKEN_KEY);
 	} catch {
-		// See readStoredToken.
+		// See tokenInMemory.
 	}
 }
 
-function forgetToken() {
+export function forgetToken() {
 	storeToken("");
 }
 

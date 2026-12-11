@@ -19,7 +19,7 @@ const kitchen = {
   address: "Rua dos Caiçaras, 245",
   contact: "+55 47 99999-9999",
   coords: { latitude: "-26.91931", longitude: "-49.06622" },
-  image_url: "https://bucket.s3.sa-east-1.amazonaws.com/locations/a.webp",
+  image_url: "https://bucket.s3.sa-east-1.amazonaws.com/locations/0b6a3c1e-4f2d-4a8b-9c3d-1e2f3a4b5c6d.webp",
 };
 const shelter = {
   id: 2,
@@ -310,10 +310,14 @@ describe("ValidationQueue", () => {
     expect(screen.getAllByText("Shelter").length).toBeGreaterThan(0);
   });
 
-  it("does not load a photo from a host outside S3", async () => {
+  it.each([
+    ["a host outside S3", "https://tracker.example/pixel.png"],
+    ["another bucket on S3", "https://other.s3.sa-east-1.amazonaws.com/locations/0b6a3c1e-4f2d-4a8b-9c3d-1e2f3a4b5c6d.webp"],
+    ["a key that the uploads do not write", "https://bucket.s3.sa-east-1.amazonaws.com/locations/a.webp"],
+  ])("does not load a photo from %s", async (_name, imageUrl) => {
     mockedAxios.get.mockResolvedValue({
       status: 200,
-      data: { payload: [{ ...kitchen, image_url: "https://tracker.example/pixel.png" }] },
+      data: { payload: [{ ...kitchen, image_url: imageUrl }] },
     });
     renderQueue();
 
