@@ -1,0 +1,176 @@
+{
+  "Metadata": {
+    "title": "Community Cares Admin",
+    "description": "Painel de validação dos locais enviados ao Community Cares."
+  },
+  "Language": {
+    "label": "Idioma",
+    "pt-BR": "Português (BR)",
+    "en": "English",
+    "short": {
+      "pt-BR": "PT",
+      "en": "EN"
+    }
+  },
+  "Brand": {
+    "eyebrow": "Painel de validação",
+    "heading": "Cada local conferido ajuda alguém a chegar.",
+    "body": "Os administradores conferem endereço, contato e foto antes de o local aparecer no app."
+  },
+  "Validation": {
+    "required": "Campo obrigatório",
+    "invalidEmail": "E-mail inválido",
+    "passwordMin": "Use pelo menos 8 caracteres",
+    "passwordMax": "Use no máximo 128 caracteres",
+    "passwordsMismatch": "As senhas não são iguais"
+  },
+  "SignIn": {
+    "metaTitle": "Entrar — Community Cares Admin",
+    "title": "Entrar no painel",
+    "body": "Use o usuário e a senha da sua conta de administrador.",
+    "username": "Usuário",
+    "password": "Senha",
+    "forgot": "Esqueci a senha",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "errorCredentials": "Usuário ou senha incorretos.",
+    "errorFailed": "Não foi possível entrar. Tente de novo.",
+    "errorTooMany": "Muitas tentativas sem sucesso. Tente de novo em 15 minutos."
+  },
+  "SignUp": {
+    "metaTitle": "Novo administrador — Community Cares Admin",
+    "title": "Novo administrador",
+    "body": "Crie a conta de outra pessoa que valida os locais enviados. Passe a ela o usuário e a senha.",
+    "name": "Nome",
+    "username": "Usuário",
+    "usernameHint": "Você usa o usuário para entrar.",
+    "email": "E-mail",
+    "emailHint": "Usamos o e-mail para trocar a senha.",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "submit": "Criar conta",
+    "submitting": "Criando conta…",
+    "signIn": "Entrar",
+    "success": "Conta de administrador criada.",
+    "error": "Não foi possível criar a conta. Confira se o usuário e o e-mail já têm conta e tente de novo.",
+    "errorSession": "Sua sessão terminou. Entre de novo para criar a conta.",
+    "errorForbidden": "Só um administrador cria outra conta de administrador."
+  },
+  "ForgotPassword": {
+    "metaTitle": "Esqueci a senha — Community Cares Admin",
+    "title": "Esqueci a senha",
+    "body": "Informe o e-mail da sua conta. Enviamos um link para você criar uma senha nova.",
+    "email": "E-mail",
+    "submit": "Enviar link",
+    "submitting": "Enviando…",
+    "back": "Voltar para entrar",
+    "sentTitle": "Confira seu e-mail",
+    "sentBody": "Se o e-mail {email} tiver uma conta, enviamos um link para criar uma senha nova. Confira também a caixa de spam.",
+    "notReceived": "Não chegou?",
+    "sendAgain": "Enviar de novo",
+    "tooMany": "Muitas tentativas. Tente de novo em alguns minutos.",
+    "failed": "Não foi possível enviar o link. Tente de novo."
+  },
+  "ResetPassword": {
+    "metaTitle": "Nova senha — Community Cares Admin",
+    "title": "Criar senha nova",
+    "body": "Escolha uma senha que você não usa em outro site.",
+    "password": "Senha nova",
+    "passwordHint": "Use de 8 a 128 caracteres.",
+    "confirmPassword": "Confirmar senha nova",
+    "submit": "Salvar senha",
+    "submitting": "Salvando…",
+    "checking": "Conferindo o link…",
+    "invalidTitle": "Este link é inválido ou expirou",
+    "invalidBody": "Peça um link novo. Ele chega no e-mail da sua conta.",
+    "requestNew": "Pedir link novo",
+    "back": "Voltar para entrar",
+    "doneTitle": "Senha alterada",
+    "doneBody": "Agora você entra no painel com a senha nova.",
+    "signIn": "Entrar",
+    "tooMany": "Muitas tentativas. Tente de novo em alguns minutos.",
+    "invalid": "Este link é inválido ou expirou.",
+    "failed": "Não foi possível salvar a senha. Tente de novo."
+  },
+  "Admin": {
+    "badge": "Admin",
+    "nav": "Navegação do painel",
+    "queue": "Fila de validação",
+    "newAdmin": "Novo administrador"
+  },
+  "Queue": {
+    "metaTitle": "Fila de validação — Community Cares Admin",
+    "title": "Fila de validação",
+    "body": "{count, plural, one {# local espera análise.} other {# locais esperam análise.}} Confira endereço, contato e foto antes de aprovar.",
+    "bodyEmpty": "Nenhum local espera análise agora.",
+    "bodyLoading": "Carregando a fila…",
+    "bodyError": "A fila não carregou.",
+    "bodySession": "A sessão terminou.",
+    "refresh": "Atualizar fila",
+    "refreshing": "Atualizando…",
+    "count": "{count, plural, one {# pendente} other {# pendentes}}",
+    "caption": "Locais enviados que esperam análise",
+    "columns": {
+      "location": "Local",
+      "type": "Tipo",
+      "actions": "Ações"
+    },
+    "view": "Ver {name}",
+    "approveRow": "Aprovar {name}",
+    "rejectRow": "Rejeitar {name}",
+    "types": {
+      "community-kitchen": "Cozinha comunitária",
+      "solidarity-kitchen": "Cozinha solidária",
+      "shelter": "Abrigo",
+      "hospital": "Hospital"
+    },
+    "detail": {
+      "label": "Detalhes de {name}",
+      "status": "Aguardando análise",
+      "photoAlt": "Foto enviada de {name}",
+      "noPhoto": "Sem foto",
+      "address": "Endereço",
+      "contact": "Contato",
+      "coordinates": "Coordenadas",
+      "openMap": "Abrir no mapa",
+      "newTab": "(abre em nova aba)",
+      "checklistTitle": "Antes de aprovar",
+      "checklist": {
+        "address": "O endereço existe e não é uma residência particular.",
+        "contact": "O contato atende ou está publicado no local.",
+        "photo": "A foto não mostra pessoas que podem ser reconhecidas."
+      },
+      "reject": "Rejeitar",
+      "approve": "Aprovar",
+      "approving": "Aprovando…"
+    },
+    "dialog": {
+      "title": "Rejeitar este local?",
+      "body": "{name} sai da fila e não aparece no app. Você não pode desfazer esta ação.",
+      "close": "Fechar",
+      "cancel": "Cancelar",
+      "confirm": "Rejeitar local",
+      "confirming": "Rejeitando…"
+    },
+    "empty": {
+      "title": "Nenhum local pendente",
+      "body": "Os novos envios de voluntários aparecem aqui."
+    },
+    "error": {
+      "title": "Não foi possível carregar a fila",
+      "body": "Confira sua conexão e tente de novo. Os locais enviados continuam salvos.",
+      "retry": "Tentar de novo"
+    },
+    "session": {
+      "title": "Sua sessão terminou",
+      "body": "Entre de novo para ver e analisar a fila. Os locais enviados continuam salvos.",
+      "signIn": "Entrar"
+    },
+    "toast": {
+      "approved": "Local aprovado: {name}.",
+      "approveFailed": "Não foi possível aprovar {name}. Tente de novo.",
+      "rejected": "Local rejeitado: {name}.",
+      "rejectFailed": "Não foi possível rejeitar {name}. Tente de novo."
+    }
+  }
+}

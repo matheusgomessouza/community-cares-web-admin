@@ -1,0 +1,176 @@
+{
+  "Metadata": {
+    "title": "Community Cares Admin",
+    "description": "Review panel for the locations sent to Community Cares."
+  },
+  "Language": {
+    "label": "Language",
+    "pt-BR": "Português (BR)",
+    "en": "English",
+    "short": {
+      "pt-BR": "PT",
+      "en": "EN"
+    }
+  },
+  "Brand": {
+    "eyebrow": "Review panel",
+    "heading": "Every location checked helps someone get there.",
+    "body": "Administrators check the address, contact and photo before a location shows up in the app."
+  },
+  "Validation": {
+    "required": "Required field",
+    "invalidEmail": "Invalid email address",
+    "passwordMin": "Use at least 8 characters",
+    "passwordMax": "Use at most 128 characters",
+    "passwordsMismatch": "The passwords do not match"
+  },
+  "SignIn": {
+    "metaTitle": "Sign in — Community Cares Admin",
+    "title": "Sign in to the panel",
+    "body": "Use the username and password of your administrator account.",
+    "username": "Username",
+    "password": "Password",
+    "forgot": "Forgot password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "errorCredentials": "Wrong username or password.",
+    "errorFailed": "Unable to sign in. Try again.",
+    "errorTooMany": "Too many failed attempts. Try again in 15 minutes."
+  },
+  "SignUp": {
+    "metaTitle": "New administrator — Community Cares Admin",
+    "title": "New administrator",
+    "body": "Create an account for another person who reviews the submitted locations. Give that person the username and the password.",
+    "name": "Name",
+    "username": "Username",
+    "usernameHint": "You sign in with the username.",
+    "email": "Email",
+    "emailHint": "We use the email to reset the password.",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "submit": "Create account",
+    "submitting": "Creating account…",
+    "signIn": "Sign in",
+    "success": "Administrator account created.",
+    "error": "Unable to create the account. Check if the username or the email already has an account, and try again.",
+    "errorSession": "Your session ended. Sign in again to create the account.",
+    "errorForbidden": "Only an administrator can create another administrator account."
+  },
+  "ForgotPassword": {
+    "metaTitle": "Forgot password — Community Cares Admin",
+    "title": "Forgot password",
+    "body": "Enter the email of your account. We send a link to create a new password.",
+    "email": "Email",
+    "submit": "Send link",
+    "submitting": "Sending…",
+    "back": "Back to sign in",
+    "sentTitle": "Check your email",
+    "sentBody": "If the email {email} has an account, we sent a link to create a new password. Also check the spam folder.",
+    "notReceived": "Did not get it?",
+    "sendAgain": "Send again",
+    "tooMany": "Too many attempts. Try again in a few minutes.",
+    "failed": "Unable to send the link. Try again."
+  },
+  "ResetPassword": {
+    "metaTitle": "New password — Community Cares Admin",
+    "title": "Create a new password",
+    "body": "Choose a password that you do not use on another site.",
+    "password": "New password",
+    "passwordHint": "Use 8 to 128 characters.",
+    "confirmPassword": "Confirm new password",
+    "submit": "Save password",
+    "submitting": "Saving…",
+    "checking": "Checking the link…",
+    "invalidTitle": "This link is invalid or expired",
+    "invalidBody": "Ask for a new link. It goes to the email of your account.",
+    "requestNew": "Ask for a new link",
+    "back": "Back to sign in",
+    "doneTitle": "Password changed",
+    "doneBody": "You now sign in to the panel with the new password.",
+    "signIn": "Sign in",
+    "tooMany": "Too many attempts. Try again in a few minutes.",
+    "invalid": "This link is invalid or expired.",
+    "failed": "Unable to save the password. Try again."
+  },
+  "Admin": {
+    "badge": "Admin",
+    "nav": "Panel navigation",
+    "queue": "Validation queue",
+    "newAdmin": "New administrator"
+  },
+  "Queue": {
+    "metaTitle": "Validation queue — Community Cares Admin",
+    "title": "Validation queue",
+    "body": "{count, plural, one {# location waits for review.} other {# locations wait for review.}} Check the address, contact and photo before you approve.",
+    "bodyEmpty": "No location waits for review now.",
+    "bodyLoading": "Loading the queue…",
+    "bodyError": "The queue did not load.",
+    "bodySession": "The session ended.",
+    "refresh": "Refresh queue",
+    "refreshing": "Refreshing…",
+    "count": "{count} pending",
+    "caption": "Submitted locations that wait for review",
+    "columns": {
+      "location": "Location",
+      "type": "Type",
+      "actions": "Actions"
+    },
+    "view": "View {name}",
+    "approveRow": "Approve {name}",
+    "rejectRow": "Reject {name}",
+    "types": {
+      "community-kitchen": "Community kitchen",
+      "solidarity-kitchen": "Solidarity kitchen",
+      "shelter": "Shelter",
+      "hospital": "Hospital"
+    },
+    "detail": {
+      "label": "Details of {name}",
+      "status": "Waiting for review",
+      "photoAlt": "Photo submitted for {name}",
+      "noPhoto": "No photo",
+      "address": "Address",
+      "contact": "Contact",
+      "coordinates": "Coordinates",
+      "openMap": "Open in maps",
+      "newTab": "(opens in a new tab)",
+      "checklistTitle": "Before you approve",
+      "checklist": {
+        "address": "The address exists and is not a private home.",
+        "contact": "The contact answers or is posted at the place.",
+        "photo": "The photo does not show people who can be recognized."
+      },
+      "reject": "Reject",
+      "approve": "Approve",
+      "approving": "Approving…"
+    },
+    "dialog": {
+      "title": "Reject this location?",
+      "body": "{name} leaves the queue and does not appear in the app. You cannot undo this action.",
+      "close": "Close",
+      "cancel": "Cancel",
+      "confirm": "Reject location",
+      "confirming": "Rejecting…"
+    },
+    "empty": {
+      "title": "No pending locations",
+      "body": "New submissions from volunteers appear here."
+    },
+    "error": {
+      "title": "Could not load the queue",
+      "body": "Check your connection and try again. The submitted locations stay saved.",
+      "retry": "Try again"
+    },
+    "session": {
+      "title": "Your session ended",
+      "body": "Sign in again to see and review the queue. The submitted locations stay saved.",
+      "signIn": "Sign in"
+    },
+    "toast": {
+      "approved": "Location approved: {name}.",
+      "approveFailed": "Could not approve {name}. Try again.",
+      "rejected": "Location rejected: {name}.",
+      "rejectFailed": "Could not reject {name}. Try again."
+    }
+  }
+}

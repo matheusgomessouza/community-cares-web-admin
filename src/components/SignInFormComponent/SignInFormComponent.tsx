@@ -1,15 +1,23 @@
 "use client";
 
-import axios from "axios";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import axios, { type AxiosError } from "axios";
+import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 
+import { AuthHeader } from "@/components/Auth/AuthShell";
+import { TextField } from "@/components/Auth/TextField";
+import { textLinkClasses } from "@/components/Auth/textLinkClasses";
+import { buttonClasses } from "@/components/Site/buttonClasses";
+import { Link, useRouter } from "@/i18n/navigation";
 import * as interfaces from "@/types/interfaces";
-import { useState } from "react";
 
 export default function SignInFormComponent() {
+  const t = useTranslations("SignIn");
+  const tv = useTranslations("Validation");
   const {
     register,
     handleSubmit,
@@ -17,108 +25,91 @@ export default function SignInFormComponent() {
   } = useForm<interfaces.SignInProps>({
     resolver: zodResolver(interfaces.SignInSchema),
   });
-  const [isLoading, setIsLoading] = useState(false);
 
   const router = useRouter();
+  const [failure, setFailure] = useState<string | null>(null);
 
-  async function handleAdminAuth(data: interfaces.SignInProps) {
-    try {
-      setIsLoading(true);
+  const signInMutation = useMutation({
+    mutationFn: async (data: interfaces.SignInProps) => {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API}/authenticate-admin`,
+        `${process.env.NEXT_PUBLIC_API}/admin-users/authenticate`,
         {
           username: data.username,
           password: data.password,
         }
       );
+      // The route stores the token in an httpOnly cookie. The function
+      // returns nothing, so the mutation state never holds the token or the
+      // refresh token of the answer.
+      await axios.post("/api/session", { token: response.data.token });
+    },
+    // The mutation holds the password in its variables. gcTime 0 and the reset
+    // after each request drop it from the cache.
+    gcTime: 0,
+    onSuccess: () => {
+      router.push("/validate");
+    },
+    // No console.error here: the axios error holds the request body, and the
+    // body holds the password.
+    onError: (error) => {
+      const status = (error as AxiosError).response?.status;
+      setFailure(
+        t(status === 401 ? "errorCredentials" : status === 429 ? "errorTooMany" : "errorFailed"),
+      );
+    },
+  });
 
-      if (response.status === 200) {
-        document.cookie = `token=${response.data.token}; Secure`;
-        router.push("/validate");
-      }
-    } catch (error) {
-      setIsLoading(false);
-      console.error("Unable to perform authentication, try again.", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  const onSubmit: SubmitHandler<interfaces.SignInProps> = (data) =>
-    handleAdminAuth(data);
+  const onSubmit: SubmitHandler<interfaces.SignInProps> = (data) => {
+    if (signInMutation.isPending) return;
+    setFailure(null);
+    signInMutation.mutate(data, { onSettled: () => signInMutation.reset() });
+  };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
-      <label htmlFor="username" className="text-orange mb-2">
-        Username
-      </label>
-      <input
-        type="text"
-        title="Username form field"
-        placeholder=""
-        {...register("username")}
-        className={
-          errors.username
-            ? "px-2 border-solid border-2 h-10 rounded-lg min-w-60 border-rose-500 focus-visible:outline-red-500"
-            : "px-2 border-solid border-2 h-10 border-gray rounded-lg min-w-60 outline-orange"
-        }
-      />
-      {errors.username && (
-        <span className="font-sans font-bold text-red-500">
-          {errors.username.message}
-        </span>
-      )}
-      <label htmlFor="password" className="text-orange mt-4 mb-2">
-        Password
-      </label>
-      <input
-        type="password"
-        title="Password form field"
-        placeholder=""
-        {...register("password")}
-        className={
-          errors.password
-            ? "px-2 border-solid border-2 h-10 rounded-lg min-w-60 border-rose-500 focus-visible:outline-red-500"
-            : "px-2 border-solid border-2 h-10 border-gray rounded-lg min-w-60 outline-orange"
-        }
-      />
-      {errors.password && (
-        <span className="font-sans font-bold text-red-500">
-          {errors.password.message}
-        </span>
-      )}
-      <Link href="#" className="text-orange text-xs font-bold mt-2">
-        <u>Forgot password?</u>
-      </Link>
-      <button type="submit" className="bg-orange h-10 rounded-lg mt-8">
-        {isLoading ? (
-          <section className="flex gap-2 items-center justify-center">
-            <p className="font-semibold text-white">Authenticating</p>
-            <svg
-              width="100"
-              height="100"
-              className="animate-spin h-5 w-5 mr-3 border-white rounded-full border-4 border-dotted"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                stroke="green"
-                strokeWidth="4"
-                fill="yellow"
-              />
-            </svg>
-          </section>
-        ) : (
-          <span className="font-bold font">Sign in</span>
+    <>
+      <AuthHeader title={t("title")} body={t("body")} />
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+        <TextField
+          id="username"
+          type="text"
+          autoComplete="username"
+          label={t("username")}
+          error={errors.username?.message && tv(errors.username.message)}
+          {...register("username")}
+        />
+        <TextField
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          label={t("password")}
+          error={errors.password?.message && tv(errors.password.message)}
+          {...register("password")}
+        />
+        <div className="-mt-1 flex justify-end">
+          <Link href="/forgot-password" className={textLinkClasses}>
+            {t("forgot")}
+          </Link>
+        </div>
+        <button
+          type="submit"
+          className={buttonClasses("primary", "md", "h-12 w-full text-[15px] aria-disabled:cursor-wait aria-disabled:opacity-70")}
+          aria-disabled={signInMutation.isPending}
+        >
+          {signInMutation.isPending ? (
+            <>
+              <Loader2 aria-hidden="true" size={18} className="animate-spin" />
+              {t("submitting")}
+            </>
+          ) : (
+            t("submit")
+          )}
+        </button>
+        {failure && (
+          <p role="alert" className="font-sans text-small text-fg">
+            {failure}
+          </p>
         )}
-      </button>
-      <p className="text-gray mt-4">
-        Don’t have an account?{" "}
-        <Link href="/register" className="cursor-pointer">
-          <u className="text-orange">Sign up</u>
-        </Link>
-      </p>
-    </form>
+      </form>
+    </>
   );
 }
