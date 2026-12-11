@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { SESSION_COOKIE, isJsonContentType } from "@/lib/admin-session";
+import { isJsonContentType, readSessionCookie } from "@/lib/admin-session";
 
 type Context = { params: { path: string[] } };
 
@@ -21,7 +21,7 @@ async function forward(request: NextRequest, { params }: Context) {
   }
 
   // Before, a missing cookie sent "Bearer undefined" to the API.
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const token = readSessionCookie(request.headers.get("cookie"));
   if (!token) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }

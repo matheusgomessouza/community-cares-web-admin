@@ -100,6 +100,14 @@ describe("/api/admin/[...path]", () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
   });
 
+  it("uses the first admin_token, which the browser sends for the longest path", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
+
+    await call("GET", "pending-locations", { cookie: "NEXT_LOCALE=en; admin_token=new.new.new; admin_token=old.old.old" });
+
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer new.new.new");
+  });
+
   it("sends a rejection to the API", async () => {
     fetchMock.mockResolvedValue(new Response('{"message":"x"}', { status: 200 }));
 
