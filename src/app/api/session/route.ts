@@ -4,6 +4,7 @@ import {
   SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS,
   isCompactJws,
+  isJsonContentType,
 } from "@/lib/admin-session";
 
 /**
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
   // A form on another site can send text/plain but not application/json
   // without a CORS preflight, which this route refuses. So another site
   // cannot put its own token in the admin cookie.
-  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+  if (!isJsonContentType(request.headers.get("content-type"))) {
     return NextResponse.json({ message: "Unsupported media type." }, { status: 415 });
   }
 

@@ -11,11 +11,15 @@ const fetchMock = jest.fn();
 function call(
   method: keyof typeof handlers,
   path: string,
-  { cookie = "admin_token=aaa.bbb.ccc", body }: { cookie?: string; body?: string } = {},
+  {
+    cookie = "admin_token=aaa.bbb.ccc",
+    body,
+    contentType = "application/json",
+  }: { cookie?: string; body?: string; contentType?: string } = {},
 ) {
   const request = new NextRequest(`http://localhost/api/admin/${path}`, {
     method,
-    headers: cookie ? { cookie, "content-type": "application/json" } : {},
+    headers: cookie ? { cookie, "content-type": contentType } : {},
     body,
   });
   return handlers[method](request, { params: { path: path.split("/") } });
@@ -63,6 +67,16 @@ describe("/api/admin/[...path]", () => {
       }),
     );
   });
+
+  it.each(["text/plain", "application/x-www-form-urlencoded", "application/jsonx"])(
+    "answers 415 to a POST body of type %s and does not call the API",
+    async (contentType) => {
+      const response = await call("POST", "locations", { body: '{"id":1}', contentType });
+
+      expect(response.status).toBe(415);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("sends a rejection to the API", async () => {
     fetchMock.mockResolvedValue(new Response('{"message":"x"}', { status: 200 }));

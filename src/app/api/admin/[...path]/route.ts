@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { SESSION_COOKIE } from "@/lib/admin-session";
+import { SESSION_COOKIE, isJsonContentType } from "@/lib/admin-session";
 
 type Context = { params: { path: string[] } };
 
@@ -24,6 +24,12 @@ async function forward(request: NextRequest, { params }: Context) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (!token) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  // The route sends the body as JSON. A form body of another type does not
+  // reach the API with a JSON content type.
+  if (request.method === "POST" && !isJsonContentType(request.headers.get("content-type"))) {
+    return NextResponse.json({ message: "Unsupported media type." }, { status: 415 });
   }
 
   const body = request.method === "POST" ? await request.text() : undefined;

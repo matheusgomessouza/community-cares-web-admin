@@ -70,8 +70,9 @@ Tailwind class. Do not write a hex value in a component.
   disabled button drops the keyboard focus to the page body.
 - A screen that replaces a form after an action (e-mail sent, password
   changed) moves the focus to its `h1`.
-- The language switcher keeps the query string, because the reset link
-  carries its token there.
+- The reset page moves the token from the address bar to the session storage
+  of the tab. The token then survives a language switch, and the browser
+  history does not keep it. The language switcher keeps the query string.
 - The reject dialog is a modal dialog. Opening moves the focus to
   "Cancelar", because the other action cannot be undone. Tab stays inside the
   dialog. Escape and "Cancelar" close it and return the focus to the button
@@ -84,7 +85,8 @@ Tailwind class. Do not write a hex value in a component.
 - If the API answers 401 to "Novo administrador", the form keeps the values and
   shows an alert with an "Entrar" link. A 403 shows a toast.
 - If the sign-in fails, the form shows an alert under the button: "Usuário ou
-  senha incorretos." for a 401, and a general message for other failures.
+  senha incorretos." for a 401, "Muitas tentativas sem sucesso. Tente de novo
+  em 15 minutos." for a 429, and a general message for other failures.
 - Every form uses `method="post"`. Without JS, the browser then sends the
   password in the request body and not in the URL.
 - Each screen has one `h1`.

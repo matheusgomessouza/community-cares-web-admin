@@ -289,6 +289,14 @@ describe("ValidationQueue", () => {
     expect(refresh.className).not.toContain("aria-disabled:cursor-wait");
   });
 
+  it("shows the error after 1 request when /api/admin answers 504", async () => {
+    mockedAxios.get.mockRejectedValue({ response: { status: 504 } });
+    renderQueue("en");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the queue");
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the error state and loads the queue again", async () => {
     // The first load and its 3 retries fail.
     for (let attempt = 0; attempt < 4; attempt++) mockedAxios.get.mockRejectedValueOnce(new Error("network"));

@@ -27,9 +27,31 @@ const resetApi = `${process.env.NEXT_PUBLIC_API}/admin-users/password-reset`;
 // The reset e-mail puts the token after "#", so the browser never sends it to
 // Vercel and the Vercel request log never has it. Links sent before that
 // change put it in "?token=".
-function readTokenFromUrl(): string {
+function readTokenFromUrl(): string | null {
 	const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("token");
-	return fromHash ?? new URLSearchParams(window.location.search).get("token") ?? "";
+	return fromHash ?? new URLSearchParams(window.location.search).get("token");
+}
+
+// The token leaves the address bar, so the browser history does not keep a
+// link that works for 30 min. The tab keeps it, because the effect runs twice
+// in StrictMode and the page mounts again after a language switch: both read
+// an address bar with no token.
+const TOKEN_KEY = "reset-password-token";
+
+function takeToken(): string {
+	const fromUrl = readTokenFromUrl();
+	if (fromUrl === null) return window.sessionStorage.getItem(TOKEN_KEY) ?? "";
+
+	if (fromUrl) window.sessionStorage.setItem(TOKEN_KEY, fromUrl);
+	else window.sessionStorage.removeItem(TOKEN_KEY);
+	// With null, Next.js also updates its router state, which keeps the URL
+	// for useSearchParams and the language switcher.
+	window.history.replaceState(null, "", window.location.pathname);
+	return fromUrl;
+}
+
+function forgetToken() {
+	window.sessionStorage.removeItem(TOKEN_KEY);
 }
 
 async function validateToken(token: string): Promise<ValidationResponse> {
@@ -71,10 +93,7 @@ export default function ResetPasswordFormComponent() {
 	const [done, setDone] = useState(false);
 
 	useEffect(() => {
-		setToken(readTokenFromUrl());
-		// The token leaves the address bar and the history entry, so the
-		// browser history does not keep a link that works for 30 min.
-		window.history.replaceState(window.history.state, "", window.location.pathname);
+		setToken(takeToken());
 	}, []);
 
 	const validation = useQuery<ValidationResponse>({
@@ -108,6 +127,7 @@ export default function ResetPasswordFormComponent() {
 		onSuccess: () => {
 			// The form values held the new password after the done screen.
 			reset();
+			forgetToken();
 			setDone(true);
 		},
 		onError: (error) => {

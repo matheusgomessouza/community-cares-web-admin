@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, focusManager } from "@tanstack/react-query";
 import axios from "axios";
+import { StrictMode } from "react";
 
 import { renderWithIntl } from "@/test/intl";
 import ResetPasswordFormComponent from "./ResetPasswordFormComponent";
@@ -30,8 +31,11 @@ function confirmCalls() {
 
 let queryClient: QueryClient;
 
-function renderComponent(url = "/reset-password#token=raw-token") {
-	window.history.replaceState(null, "", url);
+function renderComponent(
+	url = "/reset-password#token=raw-token",
+	{ strict = false, state = null }: { strict?: boolean; state?: unknown } = {},
+) {
+	window.history.replaceState(state, "", url);
 	queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false },
@@ -39,12 +43,12 @@ function renderComponent(url = "/reset-password#token=raw-token") {
 		},
 	});
 
-	return renderWithIntl(
+	const page = (
 		<QueryClientProvider client={queryClient}>
 			<ResetPasswordFormComponent />
-		</QueryClientProvider>,
-		{ locale: "en" },
+		</QueryClientProvider>
 	);
+	return renderWithIntl(strict ? <StrictMode>{page}</StrictMode> : page, { locale: "en" });
 }
 
 function fillPasswords(first: string, second = first) {
@@ -55,6 +59,7 @@ function fillPasswords(first: string, second = first) {
 describe("ResetPasswordFormComponent", () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
+		window.sessionStorage.clear();
 		validateAnswer = () => Promise.resolve(valid);
 		confirmAnswer = () => new Promise(() => {});
 		mockedAxios.post.mockImplementation((url: string) =>
@@ -78,6 +83,36 @@ describe("ResetPasswordFormComponent", () => {
 		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
 		expect(validateCalls()).toEqual([[expect.stringContaining("/validate"), { token: "old-token" }]]);
 		expect(window.location.href).not.toContain("old-token");
+	});
+
+	it.each(["/reset-password#token=raw-token", "/reset-password?token=raw-token"])(
+		"keeps the token of %s when StrictMode runs the effect twice",
+		async (url) => {
+			renderComponent(url, { strict: true });
+
+			expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+			expect(validateCalls()[0]).toEqual([expect.stringContaining("/validate"), { token: "raw-token" }]);
+			expect(window.location.href).not.toContain("raw-token");
+		},
+	);
+
+	it("gives Next.js a null history state, so its router state also drops the token", async () => {
+		renderComponent("/reset-password#token=raw-token", { state: { __NA: true, tree: "/reset-password#token=raw-token" } });
+
+		await screen.findByLabelText("New password");
+		expect(window.history.state).toBeNull();
+	});
+
+	it("keeps the token when the page mounts again after a language switch", async () => {
+		const first = renderComponent();
+		await screen.findByLabelText("New password");
+		first.unmount();
+
+		renderComponent("/en/reset-password");
+
+		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+		expect(validateCalls()).toHaveLength(2);
+		expect(validateCalls()[1]).toEqual([expect.stringContaining("/validate"), { token: "raw-token" }]);
 	});
 
 	it("checks the token with a GET when the API does not have the POST yet", async () => {
@@ -185,6 +220,7 @@ describe("ResetPasswordFormComponent", () => {
 			expect(screen.getByRole("heading", { level: 1, name: "Password changed" })).toHaveFocus();
 		});
 		await waitFor(() => expect(queryClient.getMutationCache().getAll()).toHaveLength(0));
+		expect(window.sessionStorage.length).toBe(0);
 	});
 
 	it("offers a new link when the token is missing", async () => {

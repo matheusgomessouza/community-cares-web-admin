@@ -43,7 +43,10 @@ export default function ValidationQueue() {
   const { data: locations = [], isLoading, isError, error, isFetching, refetch } = useQuery({
     queryKey: ["pendingLocations"],
     queryFn: fetchPendingLocations,
-    retry: (failureCount, failure) => !isSessionError(failure) && failureCount < 3,
+    // A 504 means that /api/admin already waited 20 s for the API. 3 more
+    // tries made the queue wait 90 s before the error.
+    retry: (failureCount, failure) =>
+      !isSessionError(failure) && (failure as AxiosError | null)?.response?.status !== 504 && failureCount < 3,
   });
   const sessionEnded = mutationSessionEnded || (isError && isSessionError(error));
 

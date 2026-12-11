@@ -50,6 +50,13 @@ describe("POST /api/session", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
+  it("refuses application/jsonx and accepts application/json with a charset", async () => {
+    const body = JSON.stringify({ token: "aaa.bbb.ccc" });
+
+    expect((await post(body, "application/jsonx")).status).toBe(415);
+    expect((await post(body, "Application/JSON; charset=utf-8")).status).toBe(200);
+  });
+
   it.each([
     ["no token", "{}"],
     ["a token that is not a string", '{"token":["aaa.bbb.ccc"]}'],

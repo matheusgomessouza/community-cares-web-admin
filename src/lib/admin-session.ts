@@ -4,6 +4,12 @@ export const SESSION_COOKIE = "admin_token";
 // refresh, so the cookie ends with the token.
 export const SESSION_MAX_AGE_SECONDS = 15 * 60;
 
+// startsWith("application/json") also accepted "application/jsonx", a type
+// that only the media type name decides.
+export function isJsonContentType(header: string | null): boolean {
+  return header?.split(";")[0].trim().toLowerCase() === "application/json";
+}
+
 export function isCompactJws(value: unknown): value is string {
   return (
     typeof value === "string" &&
