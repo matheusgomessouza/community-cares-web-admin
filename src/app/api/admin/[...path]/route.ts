@@ -44,6 +44,8 @@ async function forward(request: NextRequest, { params }: Context) {
       },
       body,
       cache: "no-store",
+      // A redirect of the API would take the token to a path outside ROUTES.
+      redirect: "manual",
       // Without a limit, a request that never ends keeps the queue busy.
       signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
@@ -55,12 +57,19 @@ async function forward(request: NextRequest, { params }: Context) {
     );
   }
 
+  if (upstream.status >= 300 && upstream.status < 400) {
+    return NextResponse.json({ message: "The API is not available." }, { status: 502 });
+  }
+
   const text = await upstream.text();
-  // A Response with status 204 or 304 cannot have a body, not even "".
-  return new NextResponse(upstream.status === 204 || upstream.status === 304 ? null : text, {
+  // A Response with status 204 cannot have a body, not even "".
+  return new NextResponse(upstream.status === 204 ? null : text, {
     status: upstream.status,
     headers: {
-      "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+      // The API answers JSON. A text/html answer, such as an error page of
+      // the host, would run as a page of the admin origin.
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
     },
   });
 }

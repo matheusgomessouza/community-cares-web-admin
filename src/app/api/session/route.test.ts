@@ -31,7 +31,7 @@ describe("POST /api/session", () => {
     expect(cookie).toContain("admin_token=aaa.bbb.ccc");
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=strict/i);
-    expect(cookie).toContain("Path=/");
+    expect(cookie).toMatch(/Path=\/api\/admin(;|$)/);
     expect(cookie).toContain("Max-Age=900");
     expect(await response.json()).toEqual({ ok: true });
   });
@@ -64,6 +64,7 @@ describe("POST /api/session", () => {
     ["a token with %", '{"token":"aaa.bbb.ccc%"}'],
     ["a token with ; that adds a cookie attribute", '{"token":"aaa.bbb.ccc; Domain=x"}'],
     ["a body that is not JSON", "not json"],
+    ["a token longer than 2048 characters", JSON.stringify({ token: `aaa.bbb.${"c".repeat(2041)}` })],
   ])("refuses %s", async (_name, body) => {
     const response = await post(body);
 

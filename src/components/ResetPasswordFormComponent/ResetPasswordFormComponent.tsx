@@ -24,9 +24,10 @@ const fullButton = "h-12 w-full text-[15px]";
 
 const resetApi = `${process.env.NEXT_PUBLIC_API}/admin-users/password-reset`;
 
-// The reset e-mail puts the token after "#", so the browser never sends it to
-// Vercel and the Vercel request log never has it. Links sent before that
-// change put it in "?token=".
+// The reset e-mail puts the token after "#", so the request URL and the
+// Vercel request log do not have it. Next.js 14 still sends its first URL,
+// with the "#" part, in the Next-Router-State-Tree header of RSC requests to
+// this origin. Links sent before that change put it in "?token=".
 function readTokenFromUrl(): string | null {
 	const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("token");
 	return fromHash ?? new URLSearchParams(window.location.search).get("token");

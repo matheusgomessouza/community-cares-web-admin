@@ -78,6 +78,28 @@ describe("/api/admin/[...path]", () => {
     },
   );
 
+  it("answers JSON with no-store when the API answers HTML", async () => {
+    fetchMock.mockResolvedValue(
+      new Response("<script>document.title='x'</script>", { status: 502, headers: { "content-type": "text/html" } }),
+    );
+
+    const response = await call("GET", "pending-locations");
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("content-type")).toBe("application/json");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("does not follow a redirect of the API", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 302, headers: { location: "https://api.example.test/other" } }));
+
+    const response = await call("GET", "pending-locations");
+
+    expect(response.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
+  });
+
   it("sends a rejection to the API", async () => {
     fetchMock.mockResolvedValue(new Response('{"message":"x"}', { status: 200 }));
 

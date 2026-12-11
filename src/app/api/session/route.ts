@@ -34,7 +34,9 @@ export async function POST(request: NextRequest) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    path: "/",
+    // Only the proxy reads the cookie. Pages, RSC requests and static files
+    // do not get it. The __Host- prefix needs Path=/, so the name has none.
+    path: "/api/admin",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
   return response;

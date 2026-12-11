@@ -13,11 +13,19 @@ const noFraming = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
 ];
 
+// The routes under /api answer JSON only. If an answer is read as a page, the
+// browser must not guess its type or run a script from it.
+const apiOnly = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'; sandbox" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: noFraming },
+      { source: "/api/:path*", headers: apiOnly },
       { source: "/reset-password", headers: noReferrer },
       { source: "/en/reset-password", headers: noReferrer },
     ];

@@ -10,9 +10,14 @@ export function isJsonContentType(header: string | null): boolean {
   return header?.split(";")[0].trim().toLowerCase() === "application/json";
 }
 
+// The API signs tokens of about 200 characters. Without a limit, a page
+// script could store a cookie of 50 KB that every proxy call sends.
+const MAX_TOKEN_LENGTH = 2048;
+
 export function isCompactJws(value: unknown): value is string {
   return (
     typeof value === "string" &&
+    value.length <= MAX_TOKEN_LENGTH &&
     /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)
   );
 }
