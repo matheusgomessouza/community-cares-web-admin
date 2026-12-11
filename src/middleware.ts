@@ -9,7 +9,7 @@ const handleI18nRouting = createMiddleware(routing);
 // The CSP spec asks for at least 128 random bits. A UUID has only 122.
 function newNonce(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return btoa(String.fromCharCode(...bytes));
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
 }
 
 export default function middleware(request: NextRequest) {
