@@ -2,8 +2,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-// The reset link carries the token in the query string. No referrer keeps the
-// token out of the requests to other hosts.
+// Reset links sent before the "#token=" format carry the token in the query
+// string. No referrer keeps the token out of the requests to other hosts.
 const noReferrer = [{ key: "Referrer-Policy", value: "no-referrer" }];
 
 // No other site may show the admin in a frame. The sign-in and the new
@@ -13,11 +13,19 @@ const noFraming = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
 ];
 
+// The routes under /api answer JSON only. If an answer is read as a page, the
+// browser must not guess its type or run a script from it.
+const apiOnly = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'; sandbox" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: noFraming },
+      { source: "/api/:path*", headers: apiOnly },
       { source: "/reset-password", headers: noReferrer },
       { source: "/en/reset-password", headers: noReferrer },
     ];

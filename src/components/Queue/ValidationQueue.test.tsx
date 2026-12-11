@@ -48,7 +48,6 @@ describe("ValidationQueue", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockedAxios.get.mockReset();
-    document.cookie = "token=abc";
   });
 
   it("shows the count, the rows and the first location in the panel", async () => {
@@ -92,9 +91,8 @@ describe("ValidationQueue", () => {
 
     await waitFor(() => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
-        expect.stringContaining("/locations"),
+        "/api/admin/locations",
         expect.objectContaining({ id: 1, image_url: kitchen.image_url }),
-        { headers: { Authorization: "Bearer abc" } },
       );
     });
   });
@@ -123,10 +121,7 @@ describe("ValidationQueue", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rejeitar local" }));
 
     await waitFor(() => {
-      expect(mockedAxios.delete).toHaveBeenCalledWith(
-        expect.stringContaining("/pending-locations/1"),
-        { headers: { Authorization: "Bearer abc" } },
-      );
+      expect(mockedAxios.delete).toHaveBeenCalledWith("/api/admin/pending-locations/1");
     });
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   });
@@ -236,9 +231,8 @@ describe("ValidationQueue", () => {
     renderQueue();
 
     await screen.findAllByText("Abrigo São João");
-    expect(mockedAxios.get).toHaveBeenCalledWith(expect.stringMatching(/\/pending-locations$/), {
-      headers: { Authorization: "Bearer abc" },
-    });
+    // The page sends no token: the route reads it from the httpOnly cookie.
+    expect(mockedAxios.get).toHaveBeenCalledWith("/api/admin/pending-locations");
   });
 
   it.each([401, 403])("asks for a new sign-in when the API answers %s, with no retry", async (status) => {
@@ -293,6 +287,14 @@ describe("ValidationQueue", () => {
     expect(refresh).toHaveAttribute("aria-disabled", "true");
     expect(refresh.className).toContain("aria-disabled:cursor-not-allowed");
     expect(refresh.className).not.toContain("aria-disabled:cursor-wait");
+  });
+
+  it("shows the error after 1 request when /api/admin answers 504", async () => {
+    mockedAxios.get.mockRejectedValue({ response: { status: 504 } });
+    renderQueue("en");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the queue");
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
   });
 
   it("shows the error state and loads the queue again", async () => {
