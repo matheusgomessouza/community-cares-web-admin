@@ -16,7 +16,7 @@ describe("middleware", () => {
 
     const policy = first.headers.get("Content-Security-Policy-Report-Only");
     expect(first.headers.get("Content-Security-Policy")).toBeNull();
-    expect(nonceOf(policy)).toBeTruthy();
+    expect(Buffer.from(nonceOf(policy) ?? "", "base64")).toHaveLength(16);
     expect(nonceOf(policy)).not.toBe(
       nonceOf(second.headers.get("Content-Security-Policy-Report-Only")),
     );
