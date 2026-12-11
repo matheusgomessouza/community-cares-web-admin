@@ -2,9 +2,9 @@ export const RESET_TOKEN_KEY = "reset-password-token";
 
 /**
  * Next.js 14 keeps its first URL, with the "#token=" part, in its router tree
- * and sends that tree in the Next-Router-State-Tree header of RSC requests.
- * The component removes the token only after hydration, too late for that
- * tree. This function runs as an inline script in <head>, before hydration.
+ * in history.state, so the session history of the tab keeps the token. The
+ * component removes the token only after hydration, too late for that tree.
+ * This function runs as an inline script in <head>, before hydration.
  *
  * An old link with "?token=" stays with the component: the server already
  * has that token in the request URL, and a change before hydration makes the
