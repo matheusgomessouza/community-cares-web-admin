@@ -6,10 +6,6 @@ export const RESET_TOKEN_KEY = "reset-password-token";
  * component removes the token only after hydration, too late for that tree.
  * This function runs as an inline script in <head>, before hydration.
  *
- * An old link with "?token=" stays with the component: the server already
- * has that token in the request URL, and a change before hydration makes the
- * links of the page differ from the server HTML.
- *
  * The function must not use a name from outside its body: the layout sends
  * its source text to the browser.
  */

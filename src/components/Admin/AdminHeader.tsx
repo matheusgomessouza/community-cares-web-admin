@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 
+import { SignOutButton } from "@/components/Admin/SignOutButton";
 import { LanguageSwitcher } from "@/components/Site/LanguageSwitcher";
 import { Logo } from "@/components/Site/Logo";
 import { Link } from "@/i18n/navigation";
@@ -18,10 +19,15 @@ export function AdminHeader({ current }: Props) {
 
   return (
     <header className="flex h-16 items-center gap-2 border-b border-line bg-surface-raised px-4 md:px-6 lg:gap-6">
-      <span className="md:hidden">
+      {/* "Sair" takes the room of the full logo: the name shows from sm, and the
+          large logo from lg. */}
+      <span className="sm:hidden">
+        <Logo size="sm" markOnly />
+      </span>
+      <span className="hidden sm:block lg:hidden">
         <Logo size="sm" />
       </span>
-      <span className="hidden md:block">
+      <span className="hidden lg:block">
         <Logo size="md" />
       </span>
       <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface-brand-tint px-2.5 font-sans text-[12px] font-bold text-action">
@@ -49,12 +55,13 @@ export function AdminHeader({ current }: Props) {
           ),
         )}
       </nav>
-      <div className="ml-auto md:hidden">
+      <div className="ml-auto lg:hidden">
         <LanguageSwitcher compact />
       </div>
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <LanguageSwitcher />
       </div>
+      <SignOutButton />
     </header>
   );
 }

@@ -78,24 +78,68 @@ describe("ResetPasswordFormComponent", () => {
 		expect(window.location.pathname).toBe("/reset-password");
 	});
 
-	it("reads the token of an older link with ?token= and removes it from the address bar", async () => {
+	it("does not read a token after ?", async () => {
 		renderComponent("/reset-password?token=old-token");
 
-		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
-		expect(validateCalls()).toEqual([[expect.stringContaining("/validate"), { token: "old-token" }]]);
-		expect(window.location.href).not.toContain("old-token");
+		expect(await screen.findByText("This link is invalid or expired")).toBeInTheDocument();
+		expect(mockedAxios.post).not.toHaveBeenCalled();
 	});
 
-	it.each(["/reset-password#token=raw-token", "/reset-password?token=raw-token"])(
-		"keeps the token of %s when StrictMode runs the effect twice",
-		async (url) => {
-			renderComponent(url, { strict: true });
+	it("keeps the token when StrictMode runs the effect twice", async () => {
+		renderComponent("/reset-password#token=raw-token", { strict: true });
 
-			expect(await screen.findByLabelText("New password")).toBeInTheDocument();
-			expect(validateCalls()[0]).toEqual([expect.stringContaining("/validate"), { token: "raw-token" }]);
-			expect(window.location.href).not.toContain("raw-token");
-		},
-	);
+		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+		expect(validateCalls()[0]).toEqual([expect.stringContaining("/validate"), { token: "raw-token" }]);
+		expect(window.location.href).not.toContain("raw-token");
+	});
+
+	it("clears the typed password when another link changes the token", async () => {
+		renderComponent("/reset-password#token=victim-token");
+		await screen.findByLabelText("New password");
+		fillPasswords("typed-for-victim");
+
+		act(() => {
+			window.history.replaceState(null, "", "/reset-password#token=other-token");
+			window.dispatchEvent(new HashChangeEvent("hashchange"));
+		});
+
+		await waitFor(() => expect(validateCalls()).toHaveLength(2));
+		await waitFor(() => expect(screen.getByLabelText("New password")).toHaveValue(""));
+		expect(screen.getByLabelText("Confirm new password")).toHaveValue("");
+	});
+
+	it("checks a second link that changes only the # part of the tab", async () => {
+		validateAnswer = () => Promise.reject({ response: { status: 400 } });
+		renderComponent("/reset-password#token=used-token");
+		expect(await screen.findByText("This link is invalid or expired")).toBeInTheDocument();
+
+		validateAnswer = () => Promise.resolve(valid);
+		act(() => {
+			window.history.replaceState(null, "", "/reset-password#token=new-token");
+			window.dispatchEvent(new HashChangeEvent("hashchange"));
+		});
+
+		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
+		expect(validateCalls()[1]).toEqual([expect.stringContaining("/validate"), { token: "new-token" }]);
+		expect(window.location.href).not.toContain("new-token");
+	});
+
+	it("keeps the done screen when the # part changes without a token", async () => {
+		confirmAnswer = () => Promise.resolve({ status: 200, data: {} });
+		renderComponent();
+		await screen.findByLabelText("New password");
+		fillPasswords("new-password");
+		fireEvent.click(screen.getByRole("button", { name: "Save password" }));
+		expect(await screen.findByRole("heading", { level: 1, name: "Password changed" })).toBeInTheDocument();
+
+		act(() => {
+			window.history.replaceState(null, "", "/reset-password#main");
+			window.dispatchEvent(new HashChangeEvent("hashchange"));
+		});
+
+		expect(screen.getByRole("heading", { level: 1, name: "Password changed" })).toBeInTheDocument();
+		expect(validateCalls()).toHaveLength(1);
+	});
 
 	it("works with the token of the URL when the browser blocks the session storage", async () => {
 		const storage = Object.getOwnPropertyDescriptor(window, "sessionStorage")!;
@@ -176,15 +220,12 @@ describe("ResetPasswordFormComponent", () => {
 		expect(validateCalls()[1]).toEqual([expect.stringContaining("/validate"), { token: "raw-token" }]);
 	});
 
-	it("checks the token with a GET when the API does not have the POST yet", async () => {
+	it("shows the invalid state for a 404 and does not send the token in a GET", async () => {
 		validateAnswer = () => Promise.reject({ response: { status: 404 } });
-		mockedAxios.get.mockResolvedValue(valid);
 		renderComponent();
 
-		expect(await screen.findByLabelText("New password")).toBeInTheDocument();
-		expect(mockedAxios.get).toHaveBeenCalledWith(expect.stringContaining("/validate"), {
-			params: { token: "raw-token" },
-		});
+		expect(await screen.findByText("This link is invalid or expired")).toBeInTheDocument();
+		expect(mockedAxios.get).not.toHaveBeenCalled();
 	});
 
 	it("shows an invalid state when the token is missing", async () => {

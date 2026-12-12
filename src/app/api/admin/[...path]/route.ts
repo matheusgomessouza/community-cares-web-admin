@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isJsonContentType, readSessionCookie } from "@/lib/admin-session";
+import { apiBaseUrl } from "@/lib/api-base-url";
 
 type Context = { params: { path: string[] } };
 
@@ -32,11 +33,16 @@ async function forward(request: NextRequest, { params }: Context) {
     return NextResponse.json({ message: "Unsupported media type." }, { status: 415 });
   }
 
+  const api = apiBaseUrl(process.env.NEXT_PUBLIC_API);
+  if (!api) {
+    return NextResponse.json({ message: "The API is not available." }, { status: 502 });
+  }
+
   const body = request.method === "POST" ? await request.text() : undefined;
 
   let upstream: Response;
   try {
-    upstream = await fetch(`${process.env.NEXT_PUBLIC_API}/${path}`, {
+    upstream = await fetch(`${api}/${path}`, {
       method: request.method,
       headers: {
         Authorization: `Bearer ${token}`,

@@ -11,9 +11,12 @@ const sizes = {
 export function Logo({
   size = "md",
   inverse = false,
+  markOnly = false,
 }: {
   size?: keyof typeof sizes;
   inverse?: boolean;
+  // The name stays as text for a screen reader.
+  markOnly?: boolean;
 }) {
   const s = sizes[size];
   return (
@@ -25,7 +28,7 @@ export function Logo({
         <HeartHandshake size={s.icon} strokeWidth={2} />
       </span>
       <span
-        className={`whitespace-nowrap font-brand leading-none ${s.word} ${inverse ? "text-fg-on-inverse" : "text-neutral-900"}`}
+        className={`whitespace-nowrap font-brand leading-none ${markOnly ? "sr-only" : s.word} ${inverse ? "text-fg-on-inverse" : "text-neutral-900"}`}
       >
         Community Cares
       </span>

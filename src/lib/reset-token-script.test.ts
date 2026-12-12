@@ -23,7 +23,7 @@ describe("moveResetTokenToSession", () => {
     expect(window.location.href).toBe("http://localhost/reset-password");
   });
 
-  it("leaves an old link with ?token= to the component", () => {
+  it("does not touch a link with ?token=", () => {
     visit("/en/reset-password?token=old-1");
     moveResetTokenToSession();
     expect(window.sessionStorage.getItem(RESET_TOKEN_KEY)).toBeNull();
