@@ -169,6 +169,24 @@ describe("/api/admin/[...path]", () => {
     expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
+  it.each([["http://api.example.test"], [undefined]])(
+    "does not send the token to the API URL %j in production",
+    async (value) => {
+      const env = process.env as Record<string, string | undefined>;
+      const nodeEnv = env.NODE_ENV;
+      env.NODE_ENV = "production";
+      env.NEXT_PUBLIC_API = value;
+      try {
+        const response = await call("GET", "pending-locations");
+
+        expect(response.status).toBe(502);
+        expect(fetchMock).not.toHaveBeenCalled();
+      } finally {
+        env.NODE_ENV = nodeEnv;
+      }
+    },
+  );
+
   it("answers 502 when the API is not available", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
 

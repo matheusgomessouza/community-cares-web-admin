@@ -3,7 +3,7 @@
  */
 import { NextRequest } from "next/server";
 
-import { POST } from "./route";
+import { DELETE, POST } from "./route";
 
 function post(body: string, contentType = "application/json") {
   return POST(
@@ -34,6 +34,7 @@ describe("POST /api/session", () => {
     expect(cookie).toMatch(/Path=\/api\/admin(;|$)/);
     expect(cookie).toContain("Max-Age=900");
     expect(await response.json()).toEqual({ ok: true });
+    expect(response.headers.get("cache-control")).toBe("no-store");
   });
 
   it("marks the cookie Secure in production", async () => {
@@ -70,5 +71,19 @@ describe("POST /api/session", () => {
 
     expect(response.status).toBe(400);
     expect(response.headers.get("set-cookie")).toBeNull();
+  });
+});
+
+describe("DELETE /api/session", () => {
+  it("removes the cookie on the path that the sign-in used", async () => {
+    const response = await DELETE();
+
+    expect(response.status).toBe(204);
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/^admin_token=;/);
+    expect(cookie).toMatch(/Path=\/api\/admin(;|$)/);
+    expect(cookie).toContain("Max-Age=0");
+    expect(cookie).toMatch(/HttpOnly/i);
+    expect(response.headers.get("cache-control")).toBe("no-store");
   });
 });

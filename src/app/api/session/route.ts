@@ -7,6 +7,22 @@ import {
   isJsonContentType,
 } from "@/lib/admin-session";
 
+// A shared cache must not keep the answer that carries the Set-Cookie.
+const NO_STORE = { "Cache-Control": "no-store" };
+
+function cookieOptions(maxAge: number) {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict" as const,
+    // Only the proxy reads the cookie. Pages, RSC requests and static files
+    // do not get it. The __Host- prefix needs Path=/, so the name has none.
+    // The sign-out must use the same path, or the browser keeps the cookie.
+    path: "/api/admin",
+    maxAge,
+  };
+}
+
 /**
  * The sign-in form sends the token here right after the API answers. The
  * cookie is httpOnly, so a script on the page cannot read the token later.
@@ -29,15 +45,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Invalid token." }, { status: 400 });
   }
 
-  const response = NextResponse.json({ ok: true });
-  response.cookies.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    // Only the proxy reads the cookie. Pages, RSC requests and static files
-    // do not get it. The __Host- prefix needs Path=/, so the name has none.
-    path: "/api/admin",
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  });
+  const response = NextResponse.json({ ok: true }, { headers: NO_STORE });
+  response.cookies.set(SESSION_COOKIE, token, cookieOptions(SESSION_MAX_AGE_SECONDS));
+  return response;
+}
+
+/**
+ * Sign-out. The cookie is httpOnly, so only the server can remove it. Another
+ * site cannot send a DELETE without a CORS preflight, which this route
+ * refuses.
+ */
+export async function DELETE() {
+  const response = new NextResponse(null, { status: 204, headers: NO_STORE });
+  response.cookies.set(SESSION_COOKIE, "", cookieOptions(0));
   return response;
 }
