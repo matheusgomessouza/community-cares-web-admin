@@ -3,6 +3,11 @@ import { screen } from "@testing-library/react";
 import { renderWithIntl } from "@/test/intl";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
+// The old switcher read the query with useSearchParams, which returns null in
+// jsdom. The mock gives it a token, so a return of that code fails the test.
+jest.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("token=tok-123"),
+}));
 jest.mock("@/i18n/navigation", () => {
   const actual = jest.requireActual("@/i18n/__mocks__/navigation");
   return { ...actual, usePathname: () => "/reset-password" };

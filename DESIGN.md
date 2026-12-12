@@ -52,7 +52,7 @@ Tailwind class. Do not write a hex value in a component.
 |---|---|
 | Auth shell | `src/components/Auth/AuthShell.tsx`. Brand panel and card from `lg`; top bar and no card below `lg`. |
 | Admin header | `src/components/Admin/AdminHeader.tsx`. 64 px. Logo, "Admin" badge, "Fila de validação" and "Novo administrador" from `md`, language switcher, "Sair". The logo shows only the mark below `sm`, the small logo from `sm` and the large logo from `lg`. The language switcher is compact below `lg`. So the row fits from 320 px. The link of the current screen has `aria-current="page"` and `surface-sunken`. |
-| Sign-out | `src/components/Admin/SignOutButton.tsx`. Secondary button, 40 px high, at the end of the admin header on every width. Below `lg` it shows only the icon, and "Sair" stays as its accessible name. If the session is not removed, the button shows "Tentar de novo", an alert says "Não foi possível sair." and the page stays. |
+| Sign-out | `src/components/Admin/SignOutButton.tsx`. Secondary button, 40 px high, at the end of the admin header on every width. Below `lg` it shows only the icon, and "Sair" stays as its accessible name. If the session is not removed, the page stays: the icon changes to a warning icon in `status-danger`, the border turns `status-danger`, the name becomes "Tentar de novo" (visible from `lg`), the `title` and an alert say "Não foi possível sair.". |
 | Auth card | `surface-raised`, `line` border, `rounded-lg`, 40 px padding. Title 28 px bold, body text in `fg-secondary`. |
 | Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
 | Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |

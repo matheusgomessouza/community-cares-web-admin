@@ -45,7 +45,10 @@ describe("SignOutButton", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sair" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível sair.");
-    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    const retry = screen.getByRole("button", { name: "Tentar de novo" });
+    expect(retry).toHaveAttribute("title", "Não foi possível sair.");
+    // A visible label below lg pushed the button out of the header.
+    expect(screen.getByText("Tentar de novo")).toHaveClass("sr-only", "lg:not-sr-only");
     expect(mockRouter.replace).not.toHaveBeenCalled();
     expect(queryClient.getQueryData(["pending-locations"])).toBeDefined();
   });

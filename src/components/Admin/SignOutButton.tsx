@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { Loader2, LogOut } from "lucide-react";
+import { Loader2, LogOut, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -39,16 +39,23 @@ export function SignOutButton() {
         type="button"
         onClick={signOut}
         aria-disabled={pending}
-        className={buttonClasses("secondary", "sm", "shrink-0 px-3 aria-disabled:cursor-wait aria-disabled:opacity-70")}
+        title={failed ? t("signOutFailed") : undefined}
+        className={buttonClasses(
+          "secondary",
+          "sm",
+          `shrink-0 px-3 aria-disabled:cursor-wait aria-disabled:opacity-70 ${failed ? "!border-status-danger" : ""}`,
+        )}
       >
         {pending ? (
           <Loader2 aria-hidden="true" size={16} className="animate-spin" />
+        ) : failed ? (
+          <TriangleAlert aria-hidden="true" size={16} className="text-status-danger" />
         ) : (
           <LogOut aria-hidden="true" size={16} />
         )}
-        <span className={failed ? "" : "sr-only lg:not-sr-only"}>
-          {failed ? t("signOutRetry") : t("signOut")}
-        </span>
+        {/* The label stays hidden below lg also after a failure: the header has
+            no room for the text, and the icon and the border show the failure. */}
+        <span className="sr-only lg:not-sr-only">{failed ? t("signOutRetry") : t("signOut")}</span>
       </button>
       <span role="alert" className="sr-only">
         {failed ? t("signOutFailed") : ""}
