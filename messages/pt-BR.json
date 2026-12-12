@@ -96,7 +96,10 @@
     "badge": "Admin",
     "nav": "Navegação do painel",
     "queue": "Fila de validação",
-    "newAdmin": "Novo administrador"
+    "newAdmin": "Novo administrador",
+    "signOut": "Sair",
+    "signOutRetry": "Tentar de novo",
+    "signOutFailed": "Não foi possível sair."
   },
   "Queue": {
     "metaTitle": "Fila de validação — Community Cares Admin",

@@ -5,6 +5,7 @@ import { AdminHeader } from "./AdminHeader";
 
 jest.mock("@/i18n/navigation", () => require("@/i18n/__mocks__/navigation"));
 jest.mock("@/components/Site/LanguageSwitcher", () => ({ LanguageSwitcher: () => null }));
+jest.mock("@/components/Admin/SignOutButton", () => ({ SignOutButton: () => <button type="button">Sair</button> }));
 
 describe("AdminHeader", () => {
 	it("marks the current screen and links to the other one", () => {
@@ -18,5 +19,11 @@ describe("AdminHeader", () => {
 		const queue = nav.getByRole("link", { name: "Fila de validação" });
 		expect(queue).toHaveAttribute("href", "/validate");
 		expect(queue).not.toHaveAttribute("aria-current");
+	});
+
+	it("has the sign-out on every screen", () => {
+		renderWithIntl(<AdminHeader current="queue" />);
+
+		expect(screen.getByRole("button", { name: "Sair" })).toBeInTheDocument();
 	});
 });
