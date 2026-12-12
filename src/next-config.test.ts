@@ -23,9 +23,16 @@ describe("next.config headers", () => {
   });
 
   it("sets no Content-Security-Policy on the pages, so the policy of the middleware gives the nonce", async () => {
-    const keys = (await headersFor("/:path*")).map(({ key }) => key.toLowerCase());
+    const rules = (await nextConfig.headers!()) as Rule[];
+    const pageRules = rules.filter((rule) => rule.source !== "/api/:path*");
 
-    expect(keys).not.toContain("content-security-policy");
+    expect(pageRules.length).toBeGreaterThan(0);
+    for (const rule of pageRules) {
+      expect({ source: rule.source, keys: rule.headers.map(({ key }) => key.toLowerCase()) }).toEqual({
+        source: rule.source,
+        keys: expect.not.arrayContaining(["content-security-policy"]),
+      });
+    }
   });
 
   it("keeps the strict policy on the API routes", async () => {
