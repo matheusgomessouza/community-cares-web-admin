@@ -20,6 +20,12 @@ const apiOnly = [
   { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'; sandbox" },
 ];
 
+// A site that opened the admin keeps a handle to its window and can change
+// the "#" part of the reset page, which swaps the token without a reload.
+// same-origin breaks that handle. The admin opens no window of another site
+// that needs to talk back.
+const noOpener = [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async headers() {
@@ -28,6 +34,7 @@ const nextConfig = {
       { source: "/api/:path*", headers: apiOnly },
       { source: "/reset-password", headers: noReferrer },
       { source: "/en/reset-password", headers: noReferrer },
+      { source: "/:path*", headers: noOpener },
     ];
   },
 };

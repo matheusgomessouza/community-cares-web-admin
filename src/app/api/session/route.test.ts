@@ -27,7 +27,7 @@ describe("POST /api/session", () => {
     const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
 
     expect(response.status).toBe(200);
-    const cookie = response.headers.get("set-cookie") ?? "";
+    const cookie = response.headers.getSetCookie()[0] ?? "";
     expect(cookie).toContain("admin_token=aaa.bbb.ccc");
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=strict/i);
@@ -79,11 +79,35 @@ describe("DELETE /api/session", () => {
     const response = await DELETE();
 
     expect(response.status).toBe(204);
-    const cookie = response.headers.get("set-cookie") ?? "";
+    const cookie = response.headers.getSetCookie()[0] ?? "";
     expect(cookie).toMatch(/^admin_token=;/);
     expect(cookie).toMatch(/Path=\/api\/admin(;|$)/);
     expect(cookie).toContain("Max-Age=0");
     expect(cookie).toMatch(/HttpOnly/i);
     expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it.each(["/", "/api/admin/"])("also expires an admin_token on Path=%s", async (path) => {
+    const response = await DELETE();
+
+    expect(response.headers.getSetCookie()).toContainEqual(
+      expect.stringMatching(new RegExp(`^admin_token=; Path=${path.replace(/\//g, "\\/")}; Max-Age=0`)),
+    );
+  });
+});
+
+describe("POST /api/session and the other paths", () => {
+  it.each(["/", "/api/admin/"])("expires an admin_token on Path=%s at sign-in", async (path) => {
+    const response = await POST(
+      new NextRequest("http://localhost/api/session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: "aaa.bbb.ccc" }),
+      }),
+    );
+    const cookies = response.headers.getSetCookie();
+
+    expect(cookies[0]).toContain("admin_token=aaa.bbb.ccc");
+    expect(cookies).toContainEqual(`admin_token=; Path=${path}; Max-Age=0; HttpOnly; SameSite=Strict`);
   });
 });

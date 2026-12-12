@@ -93,6 +93,21 @@ describe("ResetPasswordFormComponent", () => {
 		expect(window.location.href).not.toContain("raw-token");
 	});
 
+	it("clears the typed password when another link changes the token", async () => {
+		renderComponent("/reset-password#token=victim-token");
+		await screen.findByLabelText("New password");
+		fillPasswords("typed-for-victim");
+
+		act(() => {
+			window.history.replaceState(null, "", "/reset-password#token=other-token");
+			window.dispatchEvent(new HashChangeEvent("hashchange"));
+		});
+
+		await waitFor(() => expect(validateCalls()).toHaveLength(2));
+		await waitFor(() => expect(screen.getByLabelText("New password")).toHaveValue(""));
+		expect(screen.getByLabelText("Confirm new password")).toHaveValue("");
+	});
+
 	it("checks a second link that changes only the # part of the tab", async () => {
 		validateAnswer = () => Promise.reject({ response: { status: 400 } });
 		renderComponent("/reset-password#token=used-token");

@@ -4,10 +4,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { Loader2, LogOut, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { buttonClasses } from "@/components/Site/buttonClasses";
 import { useRouter } from "@/i18n/navigation";
+
+// Each admin tab with the header listens here. The cookie is gone for every
+// tab, but another tab kept the queue on screen until its next request.
+const SESSION_CHANNEL = "admin-session";
 
 export function SignOutButton() {
   const t = useTranslations("Admin");
@@ -15,6 +19,21 @@ export function SignOutButton() {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const channel = useRef<BroadcastChannel | null>(null);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const tabs = new BroadcastChannel(SESSION_CHANNEL);
+    tabs.onmessage = () => {
+      queryClient.clear();
+      router.replace("/");
+    };
+    channel.current = tabs;
+    return () => {
+      tabs.close();
+      channel.current = null;
+    };
+  }, [queryClient, router]);
 
   async function signOut() {
     if (pending) return;
@@ -30,6 +49,8 @@ export function SignOutButton() {
     }
     // The cache keeps the queue of the session, with names and addresses.
     queryClient.clear();
+    // A channel does not get its own messages, so this tab does not run twice.
+    channel.current?.postMessage("signed-out");
     router.replace("/");
   }
 

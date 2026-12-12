@@ -150,6 +150,11 @@ export default function ResetPasswordFormComponent() {
 		resolver: zodResolver(interfaces.ResetPasswordSchema),
 	});
 
+	// A password typed for 1 link must not go to the token of another link.
+	useEffect(() => {
+		reset();
+	}, [token, reset]);
+
 	const resetMutation = useMutation({
 		mutationFn: async (data: interfaces.ResetPasswordProps) => {
 			return axios.post(`${resetApi}/confirm`, { token, password: data.password });

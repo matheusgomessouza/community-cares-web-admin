@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
 
@@ -22,9 +22,57 @@ function renderButton() {
   return queryClient;
 }
 
+// jsdom has no BroadcastChannel. This one delivers a message to the other
+// channels of the same name, as the browser does between tabs.
+class FakeChannel {
+  static open: FakeChannel[] = [];
+  onmessage: ((event: { data: unknown }) => void) | null = null;
+  constructor(readonly name: string) {
+    FakeChannel.open.push(this);
+  }
+  postMessage(data: unknown) {
+    FakeChannel.open
+      .filter((other) => other !== this && other.name === this.name)
+      .forEach((other) => other.onmessage?.({ data }));
+  }
+  close() {
+    FakeChannel.open = FakeChannel.open.filter((other) => other !== this);
+  }
+}
+
 describe("SignOutButton", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    FakeChannel.open = [];
+    (globalThis as { BroadcastChannel?: unknown }).BroadcastChannel = FakeChannel;
+  });
+
+  afterEach(() => {
+    delete (globalThis as { BroadcastChannel?: unknown }).BroadcastChannel;
+  });
+
+  it("tells the other tabs, once, that the session ended", async () => {
+    mockedAxios.delete.mockResolvedValue({ status: 204 });
+    const otherTab = new FakeChannel("admin-session");
+    const messages: unknown[] = [];
+    otherTab.onmessage = ({ data }) => messages.push(data);
+    renderButton();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+
+    await waitFor(() => expect(messages).toEqual(["signed-out"]));
+    expect(mockRouter.replace).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the queue and opens the sign-in when another tab signs out", async () => {
+    const queryClient = renderButton();
+
+    act(() => {
+      new FakeChannel("admin-session").postMessage("signed-out");
+    });
+
+    expect(mockRouter.replace).toHaveBeenCalledWith("/");
+    expect(queryClient.getQueryData(["pending-locations"])).toBeUndefined();
   });
 
   it("removes the session, clears the cached queue and opens the sign-in", async () => {

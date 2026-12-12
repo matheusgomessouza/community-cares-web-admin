@@ -100,12 +100,13 @@ describe("/api/admin/[...path]", () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
   });
 
-  it("uses the first admin_token, which the browser sends for the longest path", async () => {
-    fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
+  it("sends no token when the request has 2 admin_token cookies", async () => {
+    const response = await call("GET", "pending-locations", {
+      cookie: "NEXT_LOCALE=en; admin_token=planted.on.slash; admin_token=real.real.real",
+    });
 
-    await call("GET", "pending-locations", { cookie: "NEXT_LOCALE=en; admin_token=new.new.new; admin_token=old.old.old" });
-
-    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer new.new.new");
+    expect(response.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("sends a rejection to the API", async () => {
