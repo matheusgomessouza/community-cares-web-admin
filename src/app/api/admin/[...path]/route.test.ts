@@ -100,12 +100,13 @@ describe("/api/admin/[...path]", () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
   });
 
-  it("uses the first admin_token, which the browser sends for the longest path", async () => {
-    fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
+  it("sends no token when the request has 2 admin_token cookies", async () => {
+    const response = await call("GET", "pending-locations", {
+      cookie: "NEXT_LOCALE=en; admin_token=planted.on.slash; admin_token=real.real.real",
+    });
 
-    await call("GET", "pending-locations", { cookie: "NEXT_LOCALE=en; admin_token=new.new.new; admin_token=old.old.old" });
-
-    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer new.new.new");
+    expect(response.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("sends a rejection to the API", async () => {
@@ -168,6 +169,24 @@ describe("/api/admin/[...path]", () => {
     expect(response.status).toBe(504);
     expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
+
+  it.each([["http://api.example.test"], [undefined]])(
+    "does not send the token to the API URL %j in production",
+    async (value) => {
+      const env = process.env as Record<string, string | undefined>;
+      const nodeEnv = env.NODE_ENV;
+      env.NODE_ENV = "production";
+      env.NEXT_PUBLIC_API = value;
+      try {
+        const response = await call("GET", "pending-locations");
+
+        expect(response.status).toBe(502);
+        expect(fetchMock).not.toHaveBeenCalled();
+      } finally {
+        env.NODE_ENV = nodeEnv;
+      }
+    },
+  );
 
   it("answers 502 when the API is not available", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));

@@ -4,18 +4,24 @@ export const SESSION_COOKIE = "admin_token";
 // refresh, so the cookie ends with the token.
 export const SESSION_MAX_AGE_SECONDS = 15 * 60;
 
+// The sign-in and the sign-out expire the cookie on these paths too. A script
+// on the admin origin can plant an admin_token there, and the browser sends
+// the cookie of the longest path first, so Path=/api/admin/ came before the
+// real cookie.
+export const OTHER_COOKIE_PATHS = ["/", "/api/admin/"];
+
 /**
- * The browser sends the cookie with the longest path first, so the cookie of
- * Path=/api/admin comes before an older or planted admin_token of Path=/.
- * request.cookies keeps the last value of a repeated name, which was that
- * other cookie.
+ * 2 admin_token values mean that a cookie of another path is still in the
+ * browser, and nothing tells which one is real. The proxy then sends no token,
+ * and the administrator signs in again, which expires the other paths.
+ * request.cookies is not used: it keeps the last value of a repeated name.
  */
 export function readSessionCookie(header: string | null): string | undefined {
-  for (const part of header?.split(";") ?? []) {
-    const [name, ...value] = part.trim().split("=");
-    if (name === SESSION_COOKIE) return value.join("=") || undefined;
-  }
-  return undefined;
+  const values = (header?.split(";") ?? [])
+    .map((part) => part.trim().split("="))
+    .filter(([name]) => name === SESSION_COOKIE)
+    .map(([, ...value]) => value.join("="));
+  return values.length === 1 && values[0] ? values[0] : undefined;
 }
 
 // startsWith("application/json") also accepted "application/jsonx", a type
