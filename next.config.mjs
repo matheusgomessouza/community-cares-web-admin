@@ -7,11 +7,12 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const noReferrer = [{ key: "Referrer-Policy", value: "no-referrer" }];
 
 // No other site may show the admin in a frame. The sign-in and the new
-// administrator form would be open to clickjacking.
-const noFraming = [
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-];
+// administrator form would be open to clickjacking. The pages also get
+// frame-ancestors from the policy of the middleware. A second
+// Content-Security-Policy header here can take the place of that policy, and
+// Next.js then finds no nonce for its scripts: in production on Vercel, only
+// the inline script of the layout had the nonce while this header existed.
+const noFraming = [{ key: "X-Frame-Options", value: "DENY" }];
 
 // The routes under /api answer JSON only. If an answer is read as a page, the
 // browser must not guess its type or run a script from it.
