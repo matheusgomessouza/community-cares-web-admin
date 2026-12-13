@@ -28,9 +28,7 @@ export default function middleware(request: NextRequest) {
   request.headers.set("Content-Security-Policy", policy);
 
   const response = handleI18nRouting(request);
-  // Report-Only until production shows no violation. A wrong policy in
-  // enforce mode stops every script of the admin.
-  response.headers.set("Content-Security-Policy-Report-Only", policy);
+  response.headers.set("Content-Security-Policy", policy);
   return response;
 }
 
