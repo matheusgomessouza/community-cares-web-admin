@@ -96,7 +96,10 @@
     "badge": "Admin",
     "nav": "Panel navigation",
     "queue": "Validation queue",
-    "newAdmin": "New administrator"
+    "newAdmin": "New administrator",
+    "signOut": "Sign out",
+    "signOutRetry": "Try again",
+    "signOutFailed": "The sign-out failed."
   },
   "Queue": {
     "metaTitle": "Validation queue — Community Cares Admin",

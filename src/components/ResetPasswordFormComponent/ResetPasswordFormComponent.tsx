@@ -26,11 +26,10 @@ const fullButton = "h-12 w-full text-[15px]";
 const resetApi = `${process.env.NEXT_PUBLIC_API}/admin-users/password-reset`;
 
 // The reset e-mail puts the token after "#", so the request URL and the
-// Vercel request log do not have it. Links sent before that change put it in
-// "?token=".
+// Vercel request log do not have it. A "?token=" link is not read: no server
+// in production sent one, and its token is already in the request logs.
 function readTokenFromUrl(): string | null {
-	const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("token");
-	return fromHash ?? new URLSearchParams(window.location.search).get("token");
+	return new URLSearchParams(window.location.hash.slice(1)).get("token");
 }
 
 // The token leaves the address bar, so the URLs of the browser history do not
@@ -71,29 +70,17 @@ function takeToken(): string {
 	if (fromUrl === null) return readStoredToken();
 
 	storeToken(fromUrl);
-	// With null, Next.js also updates the URL that useSearchParams and the
+	// With null, Next.js also updates the URL that usePathname and the
 	// language switcher read. Its internal tree in history.state still has
 	// the first URL, and no public API changes that tree.
 	window.history.replaceState(null, "", window.location.pathname);
 	return fromUrl;
 }
 
-async function checkToken(token: string): Promise<ValidationResponse> {
+async function validateToken(token: string): Promise<ValidationResponse> {
 	try {
 		const response = await axios.post(`${resetApi}/validate`, { token });
 		return response.data;
-	} catch (error) {
-		// An API without POST /validate answers 404. The admin goes to
-		// production before the API, so the GET stays until the API has the POST.
-		if ((error as AxiosError)?.response?.status !== 404) throw error;
-		const response = await axios.get(`${resetApi}/validate`, { params: { token } });
-		return response.data;
-	}
-}
-
-async function validateToken(token: string): Promise<ValidationResponse> {
-	try {
-		return await checkToken(token);
 	} catch (error) {
 		// The API answers 400 for an unknown, used or expired token. A later
 		// visit in this tab must not check that token again.
@@ -129,6 +116,17 @@ export default function ResetPasswordFormComponent() {
 
 	useEffect(() => {
 		setToken(takeToken());
+
+		// A second link pasted in the same tab changes only the "#" part, so the
+		// page does not load again and the script in <head> does not run.
+		function onHashChange() {
+			if (readTokenFromUrl() === null) return;
+			setDone(false);
+			setFeedback(null);
+			setToken(takeToken());
+		}
+		window.addEventListener("hashchange", onHashChange);
+		return () => window.removeEventListener("hashchange", onHashChange);
 	}, []);
 
 	const validation = useQuery<ValidationResponse>({
@@ -151,6 +149,11 @@ export default function ResetPasswordFormComponent() {
 	} = useForm<interfaces.ResetPasswordProps>({
 		resolver: zodResolver(interfaces.ResetPasswordSchema),
 	});
+
+	// A password typed for 1 link must not go to the token of another link.
+	useEffect(() => {
+		reset();
+	}, [token, reset]);
 
 	const resetMutation = useMutation({
 		mutationFn: async (data: interfaces.ResetPasswordProps) => {

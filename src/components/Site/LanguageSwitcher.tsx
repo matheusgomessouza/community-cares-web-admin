@@ -1,30 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
-type Query = Record<string, string>;
-
-// The reset link carries its token in the query string, so the switch keeps
-// the query. useSearchParams needs a Suspense boundary on a static page.
+// The switch drops the query string. The reset token is after "#" and moves to
+// the tab before the page loads, so no page of the admin needs the query, and
+// an old "?token=" link does not follow the admin to the other language.
 export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
-  return (
-    <Suspense fallback={<Switcher compact={compact} query={{}} />}>
-      <SwitcherWithQuery compact={compact} />
-    </Suspense>
-  );
-}
-
-function SwitcherWithQuery({ compact }: { compact: boolean }) {
-  const searchParams = useSearchParams();
-  return <Switcher compact={compact} query={Object.fromEntries(searchParams?.entries() ?? [])} />;
-}
-
-function Switcher({ compact, query }: { compact: boolean; query: Query }) {
   const t = useTranslations("Language");
   const locale = useLocale();
   const pathname = usePathname();
@@ -40,7 +24,7 @@ function Switcher({ compact, query }: { compact: boolean; query: Query }) {
         return (
           <Link
             key={option}
-            href={{ pathname, query }}
+            href={pathname}
             locale={option}
             lang={option}
             aria-current={active ? "true" : undefined}
