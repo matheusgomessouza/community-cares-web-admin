@@ -11,6 +11,10 @@ async function headersFor(source: string) {
 }
 
 describe("next.config headers", () => {
+  it("does not send X-Powered-By", () => {
+    expect(nextConfig.poweredByHeader).toBe(false);
+  });
+
   it("keeps X-Frame-Options on every path", async () => {
     expect(await headersFor("/:path*")).toContainEqual({ key: "X-Frame-Options", value: "DENY" });
   });
