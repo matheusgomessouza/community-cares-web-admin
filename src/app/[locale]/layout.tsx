@@ -22,7 +22,7 @@ const shrikhand = Shrikhand({
 
 type Props = {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 };
 
 // The middleware makes a new nonce for each request, and a page built at
@@ -30,8 +30,9 @@ type Props = {
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: Omit<Props, "children">): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
     title: t("title"),
@@ -39,13 +40,14 @@ export async function generateMetadata({
   };
 }
 
-export default async function LocaleLayout({ children, params: { locale } }: Props) {
+export default async function LocaleLayout({ children, params }: Props) {
+  const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
   setRequestLocale(locale);
   const messages = await getMessages();
-  const nonce = headers().get("x-nonce") ?? undefined;
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <html lang={locale}>

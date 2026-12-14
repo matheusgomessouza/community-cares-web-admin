@@ -4,9 +4,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AdminHeader } from "@/components/Admin/AdminHeader";
 import SignUpFormComponent from "@/components/SignUpFormComponent/SignUpFormComponent";
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "SignUp" });
   return {
     title: t("metaTitle"),
@@ -16,7 +17,8 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 
 // Only a signed-in administrator creates another administrator. The owner
 // decided this on 2026-12-09, so this screen is not on the public sign-in.
-export default function NewAdminScreen({ params: { locale } }: Props) {
+export default async function NewAdminScreen({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   return (
     <>

@@ -4,9 +4,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AdminHeader } from "@/components/Admin/AdminHeader";
 import ValidationQueue from "@/components/Queue/ValidationQueue";
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Queue" });
   return {
     title: t("metaTitle"),
@@ -14,7 +15,8 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   };
 }
 
-export default function ValidateScreen({ params: { locale } }: Props) {
+export default async function ValidateScreen({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   return (
     <>

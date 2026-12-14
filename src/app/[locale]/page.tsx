@@ -4,16 +4,18 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthShell } from "@/components/Auth/AuthShell";
 import SignInFormComponent from "@/components/SignInFormComponent/SignInFormComponent";
 
-type Props = { params: { locale: string } };
+type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "SignIn" });
   return {
     title: t("metaTitle"),
   };
 }
 
-export default function SignInScreen({ params: { locale } }: Props) {
+export default async function SignInScreen({ params }: Props) {
+  const { locale } = await params;
   setRequestLocale(locale);
   return (
     <AuthShell>
