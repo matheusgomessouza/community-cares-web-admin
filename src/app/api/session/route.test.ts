@@ -27,21 +27,37 @@ describe("POST /api/session", () => {
     const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
 
     expect(response.status).toBe(200);
-    const cookie = response.headers.getSetCookie()[0] ?? "";
-    expect(cookie).toContain("admin_token=aaa.bbb.ccc");
+    const cookie = response.headers.getSetCookie()[1] ?? "";
+    expect(cookie).toMatch(/^__Host-admin_token=aaa\.bbb\.ccc;/);
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=strict/i);
-    expect(cookie).toMatch(/Path=\/api\/admin(;|$)/);
+    expect(cookie).toMatch(/Path=\/(;|$)/);
+    expect(cookie).not.toMatch(/Domain=/i);
     expect(cookie).toContain("Max-Age=900");
     expect(await response.json()).toEqual({ ok: true });
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
 
-  it("marks the cookie Secure in production", async () => {
-    env.NODE_ENV = "production";
-    const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
+  it.each(["production", "development", "test"])(
+    "marks the cookie Secure in %s, because the __Host- prefix needs it",
+    async (nodeEnv) => {
+      env.NODE_ENV = nodeEnv;
+      const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
 
-    expect(response.headers.get("set-cookie")).toMatch(/Secure/i);
+      expect(response.headers.getSetCookie()[1]).toMatch(/; Secure(;|$)/i);
+    },
+  );
+
+  // A browser without Partitioned support reads the expiry as one for the
+  // real cookie. If the expiry came last, that browser lost the session.
+  it("expires a planted Partitioned copy before it sets the session cookie", async () => {
+    const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
+    const cookies = response.headers.getSetCookie();
+
+    expect(cookies).toHaveLength(2);
+    expect(cookies[0]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
+    expect(cookies[1]).toMatch(/^__Host-admin_token=aaa\.bbb\.ccc;/);
+    expect(cookies[1]).not.toMatch(/Partitioned/i);
   });
 
   it("refuses a body that is not JSON, so a form on another site cannot set the cookie", async () => {
@@ -75,39 +91,19 @@ describe("POST /api/session", () => {
 });
 
 describe("DELETE /api/session", () => {
-  it("removes the cookie on the path that the sign-in used", async () => {
+  it("removes the cookie on the path and with the attributes of the sign-in", async () => {
     const response = await DELETE();
 
     expect(response.status).toBe(204);
-    const cookie = response.headers.getSetCookie()[0] ?? "";
-    expect(cookie).toMatch(/^admin_token=;/);
-    expect(cookie).toMatch(/Path=\/api\/admin(;|$)/);
-    expect(cookie).toContain("Max-Age=0");
-    expect(cookie).toMatch(/HttpOnly/i);
-    expect(response.headers.get("cache-control")).toBe("no-store");
-  });
-
-  it.each(["/", "/api/admin/"])("also expires an admin_token on Path=%s", async (path) => {
-    const response = await DELETE();
-
-    expect(response.headers.getSetCookie()).toContainEqual(
-      expect.stringMatching(new RegExp(`^admin_token=; Path=${path.replace(/\//g, "\\/")}; Max-Age=0`)),
-    );
-  });
-});
-
-describe("POST /api/session and the other paths", () => {
-  it.each(["/", "/api/admin/"])("expires an admin_token on Path=%s at sign-in", async (path) => {
-    const response = await POST(
-      new NextRequest("http://localhost/api/session", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ token: "aaa.bbb.ccc" }),
-      }),
-    );
     const cookies = response.headers.getSetCookie();
-
-    expect(cookies[0]).toContain("admin_token=aaa.bbb.ccc");
-    expect(cookies).toContainEqual(`admin_token=; Path=${path}; Max-Age=0; HttpOnly; SameSite=Strict`);
+    expect(cookies).toHaveLength(2);
+    expect(cookies[0]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
+    expect(cookies[1]).toMatch(/^__Host-admin_token=;/);
+    expect(cookies[1]).not.toMatch(/Partitioned/i);
+    expect(cookies[1]).toMatch(/Path=\/(;|$)/);
+    expect(cookies[1]).toMatch(/; Secure(;|$)/i);
+    expect(cookies[1]).toContain("Max-Age=0");
+    expect(cookies[1]).toMatch(/HttpOnly/i);
+    expect(response.headers.get("cache-control")).toBe("no-store");
   });
 });

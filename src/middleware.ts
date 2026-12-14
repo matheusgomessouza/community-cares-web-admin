@@ -2,7 +2,10 @@ import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 
 import { routing } from "./i18n/routing";
-import { contentSecurityPolicy } from "./lib/content-security-policy";
+import {
+  TRUSTED_TYPES_REPORT_ONLY,
+  contentSecurityPolicy,
+} from "./lib/content-security-policy";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -14,11 +17,12 @@ function newNonce(): string {
 
 export default function middleware(request: NextRequest) {
   const nonce = newNonce();
+  const development = process.env.NODE_ENV === "development";
   const policy = contentSecurityPolicy({
     nonce,
     apiUrl: process.env.NEXT_PUBLIC_API,
     imageBaseUrl: process.env.NEXT_PUBLIC_S3_PUBLIC_BASE_URL,
-    development: process.env.NODE_ENV === "development",
+    development,
   });
 
   // Next.js reads the nonce of its own scripts from the Content-Security-Policy
@@ -29,6 +33,12 @@ export default function middleware(request: NextRequest) {
 
   const response = handleI18nRouting(request);
   response.headers.set("Content-Security-Policy", policy);
+  // Only the response gets this header. Next.js reads the nonce from the
+  // Report-Only request header when the other one is missing. next dev loads
+  // its modules with eval, and each eval gave a report.
+  if (!development) {
+    response.headers.set("Content-Security-Policy-Report-Only", TRUSTED_TYPES_REPORT_ONLY);
+  }
   return response;
 }
 

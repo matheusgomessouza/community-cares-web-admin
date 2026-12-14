@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isJsonContentType, readSessionCookie } from "@/lib/admin-session";
 import { apiBaseUrl } from "@/lib/api-base-url";
 
-type Context = { params: { path: string[] } };
+type Context = { params: Promise<{ path: string[] }> };
 
 // Only the calls of the admin pages. Without the list, the route would send
 // the admin token to any path of the API.
@@ -16,7 +16,7 @@ const ROUTES: Record<string, RegExp[]> = {
 const API_TIMEOUT_MS = 20_000;
 
 async function forward(request: NextRequest, { params }: Context) {
-  const path = params.path.join("/");
+  const path = (await params).path.join("/");
   if (!ROUTES[request.method]?.some((route) => route.test(path))) {
     return NextResponse.json({ message: "Not found." }, { status: 404 });
   }

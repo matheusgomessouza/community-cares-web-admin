@@ -1,3 +1,7 @@
+// Report-Only first: the browser reports each DOM sink that gets a plain
+// string, and blocks nothing. The enforce waits for 0 reports in production.
+export const TRUSTED_TYPES_REPORT_ONLY = "require-trusted-types-for 'script'";
+
 type Options = {
   nonce: string;
   apiUrl?: string;

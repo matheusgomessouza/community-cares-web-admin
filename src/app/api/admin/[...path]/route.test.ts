@@ -12,7 +12,7 @@ function call(
   method: keyof typeof handlers,
   path: string,
   {
-    cookie = "admin_token=aaa.bbb.ccc",
+    cookie = "__Host-admin_token=aaa.bbb.ccc",
     body,
     contentType = "application/json",
   }: { cookie?: string; body?: string; contentType?: string } = {},
@@ -22,7 +22,7 @@ function call(
     headers: cookie ? { cookie, "content-type": contentType } : {},
     body,
   });
-  return handlers[method](request, { params: { path: path.split("/") } });
+  return handlers[method](request, { params: Promise.resolve({ path: path.split("/") }) });
 }
 
 beforeEach(() => {
@@ -100,13 +100,38 @@ describe("/api/admin/[...path]", () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
   });
 
-  it("sends no token when the request has 2 admin_token cookies", async () => {
+  it("sends no token when the request has 2 session cookies", async () => {
     const response = await call("GET", "pending-locations", {
-      cookie: "NEXT_LOCALE=en; admin_token=planted.on.slash; admin_token=real.real.real",
+      cookie: "NEXT_LOCALE=en; __Host-admin_token=planted.on.slash; __Host-admin_token=real.real.real",
     });
 
     expect(response.status).toBe(401);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores an admin_token without the __Host- prefix", async () => {
+    const response = await call("GET", "pending-locations", {
+      cookie: "admin_token=planted.on.deep.path",
+    });
+
+    expect(response.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sends the __Host- token when an old admin_token is still in the browser", async () => {
+    fetchMock.mockResolvedValue(new Response("[]", { status: 200 }));
+
+    const response = await call("GET", "pending-locations", {
+      cookie: "admin_token=old.old.old; __Host-admin_token=real.real.real; admin_token=planted.a.b",
+    });
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.test/pending-locations",
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: "Bearer real.real.real" }),
+      }),
+    );
   });
 
   it("sends a rejection to the API", async () => {
