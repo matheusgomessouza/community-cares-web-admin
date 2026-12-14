@@ -22,7 +22,7 @@ function call(
     headers: cookie ? { cookie, "content-type": contentType } : {},
     body,
   });
-  return handlers[method](request, { params: { path: path.split("/") } });
+  return handlers[method](request, { params: Promise.resolve({ path: path.split("/") }) });
 }
 
 beforeEach(() => {
