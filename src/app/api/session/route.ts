@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
-  OTHER_COOKIE_PATHS,
   SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS,
   isCompactJws,
@@ -14,27 +13,13 @@ const NO_STORE = { "Cache-Control": "no-store" };
 function cookieOptions(maxAge: number) {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    // The __Host- prefix needs Secure and Path=/. Chromium and Firefox treat
+    // http://localhost as secure, so next dev keeps the cookie.
+    secure: true,
     sameSite: "strict" as const,
-    // Only the proxy reads the cookie. Pages, RSC requests and static files
-    // do not get it. The __Host- prefix needs Path=/, so the name has none.
-    // The sign-out must use the same path, or the browser keeps the cookie.
-    path: "/api/admin",
+    path: "/",
     maxAge,
   };
-}
-
-// response.cookies keeps 1 value for each name, so the other paths go in
-// headers of their own. Call this after response.cookies.set: set() writes
-// the Set-Cookie headers again and drops the earlier ones.
-function expireOtherPaths(response: NextResponse) {
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  for (const path of OTHER_COOKIE_PATHS) {
-    response.headers.append(
-      "Set-Cookie",
-      `${SESSION_COOKIE}=; Path=${path}; Max-Age=0; HttpOnly; SameSite=Strict${secure}`,
-    );
-  }
 }
 
 /**
@@ -61,7 +46,6 @@ export async function POST(request: NextRequest) {
 
   const response = NextResponse.json({ ok: true }, { headers: NO_STORE });
   response.cookies.set(SESSION_COOKIE, token, cookieOptions(SESSION_MAX_AGE_SECONDS));
-  expireOtherPaths(response);
   return response;
 }
 
@@ -73,6 +57,5 @@ export async function POST(request: NextRequest) {
 export async function DELETE() {
   const response = new NextResponse(null, { status: 204, headers: NO_STORE });
   response.cookies.set(SESSION_COOKIE, "", cookieOptions(0));
-  expireOtherPaths(response);
   return response;
 }

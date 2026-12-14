@@ -12,7 +12,7 @@ function call(
   method: keyof typeof handlers,
   path: string,
   {
-    cookie = "admin_token=aaa.bbb.ccc",
+    cookie = "__Host-admin_token=aaa.bbb.ccc",
     body,
     contentType = "application/json",
   }: { cookie?: string; body?: string; contentType?: string } = {},
@@ -100,9 +100,18 @@ describe("/api/admin/[...path]", () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
   });
 
-  it("sends no token when the request has 2 admin_token cookies", async () => {
+  it("sends no token when the request has 2 session cookies", async () => {
     const response = await call("GET", "pending-locations", {
-      cookie: "NEXT_LOCALE=en; admin_token=planted.on.slash; admin_token=real.real.real",
+      cookie: "NEXT_LOCALE=en; __Host-admin_token=planted.on.slash; __Host-admin_token=real.real.real",
+    });
+
+    expect(response.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores an admin_token without the __Host- prefix", async () => {
+    const response = await call("GET", "pending-locations", {
+      cookie: "admin_token=planted.on.deep.path",
     });
 
     expect(response.status).toBe(401);

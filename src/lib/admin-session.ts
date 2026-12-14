@@ -1,19 +1,15 @@
-export const SESSION_COOKIE = "admin_token";
+// The browser refuses a __Host- cookie with a Domain attribute or with a path
+// other than /. Before, a script on the admin origin could plant admin_token on
+// a deeper path, and that cookie survived "Sair" and the next sign-in.
+export const SESSION_COOKIE = "__Host-admin_token";
 
 // The API signs the admin access token for 15 min and the admin has no
 // refresh, so the cookie ends with the token.
 export const SESSION_MAX_AGE_SECONDS = 15 * 60;
 
-// The sign-in and the sign-out expire the cookie on these paths too. A script
-// on the admin origin can plant an admin_token there, and the browser sends
-// the cookie of the longest path first, so Path=/api/admin/ came before the
-// real cookie.
-export const OTHER_COOKIE_PATHS = ["/", "/api/admin/"];
-
 /**
- * 2 admin_token values mean that a cookie of another path is still in the
- * browser, and nothing tells which one is real. The proxy then sends no token,
- * and the administrator signs in again, which expires the other paths.
+ * 2 session cookie values mean that nothing tells which one is real, so the
+ * proxy sends no token. The __Host- prefix should make this impossible.
  * request.cookies is not used: it keeps the last value of a repeated name.
  */
 export function readSessionCookie(header: string | null): string | undefined {
