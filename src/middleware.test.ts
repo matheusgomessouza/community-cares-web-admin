@@ -10,15 +10,15 @@ function nonceOf(policy: string | null) {
 }
 
 describe("middleware", () => {
-  it("sends a new nonce in the report-only policy and to the page", () => {
+  it("enforces the policy with a new nonce and gives the nonce to the page", () => {
     const first = middleware(new NextRequest("http://localhost/reset-password"));
     const second = middleware(new NextRequest("http://localhost/reset-password"));
 
-    const policy = first.headers.get("Content-Security-Policy-Report-Only");
-    expect(first.headers.get("Content-Security-Policy")).toBeNull();
+    const policy = first.headers.get("Content-Security-Policy");
+    expect(first.headers.get("Content-Security-Policy-Report-Only")).toBeNull();
     expect(Buffer.from(nonceOf(policy) ?? "", "base64")).toHaveLength(16);
     expect(nonceOf(policy)).not.toBe(
-      nonceOf(second.headers.get("Content-Security-Policy-Report-Only")),
+      nonceOf(second.headers.get("Content-Security-Policy")),
     );
     expect(first.headers.get("x-middleware-request-x-nonce")).toBe(nonceOf(policy));
     expect(first.headers.get("x-middleware-request-content-security-policy")).toBe(policy);
