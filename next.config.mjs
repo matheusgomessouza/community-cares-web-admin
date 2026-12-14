@@ -32,6 +32,8 @@ const noOpener = [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // X-Powered-By only tells a scanner which framework serves the admin.
+  poweredByHeader: false,
   async headers() {
     return [
       { source: "/:path*", headers: noFraming },
