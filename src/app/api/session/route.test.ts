@@ -27,7 +27,7 @@ describe("POST /api/session", () => {
     const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
 
     expect(response.status).toBe(200);
-    const cookie = response.headers.getSetCookie()[0] ?? "";
+    const cookie = response.headers.getSetCookie()[1] ?? "";
     expect(cookie).toMatch(/^__Host-admin_token=aaa\.bbb\.ccc;/);
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=strict/i);
@@ -44,18 +44,20 @@ describe("POST /api/session", () => {
       env.NODE_ENV = nodeEnv;
       const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
 
-      expect(response.headers.get("set-cookie")).toMatch(/; Secure(;|$)/i);
+      expect(response.headers.getSetCookie()[1]).toMatch(/; Secure(;|$)/i);
     },
   );
 
-  it("sets the session cookie and expires a Partitioned copy that a script planted", async () => {
+  // A browser without Partitioned support reads the expiry as one for the
+  // real cookie. If the expiry came last, that browser lost the session.
+  it("expires a planted Partitioned copy before it sets the session cookie", async () => {
     const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
     const cookies = response.headers.getSetCookie();
 
     expect(cookies).toHaveLength(2);
-    expect(cookies[0]).toMatch(/^__Host-admin_token=aaa\.bbb\.ccc;/);
-    expect(cookies[0]).not.toMatch(/Partitioned/i);
-    expect(cookies[1]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
+    expect(cookies[0]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
+    expect(cookies[1]).toMatch(/^__Host-admin_token=aaa\.bbb\.ccc;/);
+    expect(cookies[1]).not.toMatch(/Partitioned/i);
   });
 
   it("refuses a body that is not JSON, so a form on another site cannot set the cookie", async () => {
@@ -95,12 +97,13 @@ describe("DELETE /api/session", () => {
     expect(response.status).toBe(204);
     const cookies = response.headers.getSetCookie();
     expect(cookies).toHaveLength(2);
-    expect(cookies[1]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
-    expect(cookies[0]).toMatch(/^__Host-admin_token=;/);
-    expect(cookies[0]).toMatch(/Path=\/(;|$)/);
-    expect(cookies[0]).toMatch(/; Secure(;|$)/i);
-    expect(cookies[0]).toContain("Max-Age=0");
-    expect(cookies[0]).toMatch(/HttpOnly/i);
+    expect(cookies[0]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
+    expect(cookies[1]).toMatch(/^__Host-admin_token=;/);
+    expect(cookies[1]).not.toMatch(/Partitioned/i);
+    expect(cookies[1]).toMatch(/Path=\/(;|$)/);
+    expect(cookies[1]).toMatch(/; Secure(;|$)/i);
+    expect(cookies[1]).toContain("Max-Age=0");
+    expect(cookies[1]).toMatch(/HttpOnly/i);
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
 });
