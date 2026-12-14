@@ -118,6 +118,22 @@ describe("/api/admin/[...path]", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("sends the __Host- token when an old admin_token is still in the browser", async () => {
+    fetchMock.mockResolvedValue(new Response("[]", { status: 200 }));
+
+    const response = await call("GET", "pending-locations", {
+      cookie: "admin_token=old.old.old; __Host-admin_token=real.real.real; admin_token=planted.a.b",
+    });
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.test/pending-locations",
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: "Bearer real.real.real" }),
+      }),
+    );
+  });
+
   it("sends a rejection to the API", async () => {
     fetchMock.mockResolvedValue(new Response('{"message":"x"}', { status: 200 }));
 
