@@ -48,10 +48,14 @@ describe("POST /api/session", () => {
     },
   );
 
-  it("sets 1 cookie only", async () => {
+  it("sets the session cookie and expires a Partitioned copy that a script planted", async () => {
     const response = await post(JSON.stringify({ token: "aaa.bbb.ccc" }));
+    const cookies = response.headers.getSetCookie();
 
-    expect(response.headers.getSetCookie()).toHaveLength(1);
+    expect(cookies).toHaveLength(2);
+    expect(cookies[0]).toMatch(/^__Host-admin_token=aaa\.bbb\.ccc;/);
+    expect(cookies[0]).not.toMatch(/Partitioned/i);
+    expect(cookies[1]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
   });
 
   it("refuses a body that is not JSON, so a form on another site cannot set the cookie", async () => {
@@ -90,7 +94,8 @@ describe("DELETE /api/session", () => {
 
     expect(response.status).toBe(204);
     const cookies = response.headers.getSetCookie();
-    expect(cookies).toHaveLength(1);
+    expect(cookies).toHaveLength(2);
+    expect(cookies[1]).toBe("__Host-admin_token=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned");
     expect(cookies[0]).toMatch(/^__Host-admin_token=;/);
     expect(cookies[0]).toMatch(/Path=\/(;|$)/);
     expect(cookies[0]).toMatch(/; Secure(;|$)/i);

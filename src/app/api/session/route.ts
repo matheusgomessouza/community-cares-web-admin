@@ -22,6 +22,18 @@ function cookieOptions(maxAge: number) {
   };
 }
 
+// Chromium keeps a Partitioned cookie apart from the real one, so the HttpOnly
+// cookie does not stop a script from adding __Host-admin_token; Partitioned.
+// That cookie survived the sign-out and the next sign-in, and the proxy got 2
+// values. response.cookies keeps 1 value for each name, so this expiry goes
+// in its own header, after response.cookies.set.
+function expirePartitionedCopy(response: NextResponse) {
+  response.headers.append(
+    "Set-Cookie",
+    `${SESSION_COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict; Partitioned`,
+  );
+}
+
 /**
  * The sign-in form sends the token here right after the API answers. The
  * cookie is httpOnly, so a script on the page cannot read the token later.
@@ -46,6 +58,7 @@ export async function POST(request: NextRequest) {
 
   const response = NextResponse.json({ ok: true }, { headers: NO_STORE });
   response.cookies.set(SESSION_COOKIE, token, cookieOptions(SESSION_MAX_AGE_SECONDS));
+  expirePartitionedCopy(response);
   return response;
 }
 
@@ -57,5 +70,6 @@ export async function POST(request: NextRequest) {
 export async function DELETE() {
   const response = new NextResponse(null, { status: 204, headers: NO_STORE });
   response.cookies.set(SESSION_COOKIE, "", cookieOptions(0));
+  expirePartitionedCopy(response);
   return response;
 }

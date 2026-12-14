@@ -9,7 +9,8 @@ export const SESSION_MAX_AGE_SECONDS = 15 * 60;
 
 /**
  * 2 session cookie values mean that nothing tells which one is real, so the
- * proxy sends no token. The __Host- prefix should make this impossible.
+ * proxy sends no token. A script can still add a Partitioned cookie of the
+ * same name, and the sign-in and the sign-out expire that one too.
  * request.cookies is not used: it keeps the last value of a repeated name.
  */
 export function readSessionCookie(header: string | null): string | undefined {
