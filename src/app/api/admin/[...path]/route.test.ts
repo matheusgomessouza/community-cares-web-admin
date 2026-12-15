@@ -51,6 +51,23 @@ describe("/api/admin/[...path]", () => {
     );
   });
 
+  it("sends the request for the current admin with the token of the httpOnly cookie", async () => {
+    fetchMock.mockResolvedValue(
+      new Response('{"payload":{"name":"Ana","username":"ana"}}', {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    const response = await call("GET", "admin-users/me");
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.test/admin-users/me",
+      expect.objectContaining({ method: "GET", headers: { Authorization: "Bearer aaa.bbb.ccc" } }),
+    );
+  });
+
   it("sends the body of an approval and keeps the status of the API", async () => {
     fetchMock.mockResolvedValue(new Response('{"message":"x"}', { status: 201 }));
     const body = JSON.stringify({ id: 1, name: "Cozinha" });
@@ -155,6 +172,8 @@ describe("/api/admin/[...path]", () => {
 
   it.each([
     ["GET", "admin-users"],
+    ["GET", "admin-users/me/x"],
+    ["GET", "admin-users/1"],
     ["GET", "locations"],
     ["GET", "auth/me"],
     ["GET", "pending-locations/../admin-users"],

@@ -99,7 +99,8 @@
     "newAdmin": "Novo administrador",
     "signOut": "Sair",
     "signOutRetry": "Tentar de novo",
-    "signOutFailed": "Não foi possível sair."
+    "signOutFailed": "Não foi possível sair.",
+    "currentAdmin": "Administrador conectado"
   },
   "Queue": {
     "metaTitle": "Fila de validação — Community Cares Admin",
@@ -134,9 +135,11 @@
       "clear": "Limpar filtros"
     },
     "caption": "Locais enviados que esperam análise",
+    "noDate": "Sem data",
     "columns": {
       "location": "Local",
       "type": "Tipo",
+      "received": "Recebido",
       "actions": "Ações"
     },
     "view": "Ver {name}",

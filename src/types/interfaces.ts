@@ -77,4 +77,5 @@ export interface PendingLocationsProps {
     longitude: string;
   };
   image_url?: string | null;
+  createdAt?: string | null;
 }

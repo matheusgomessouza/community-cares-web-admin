@@ -455,4 +455,30 @@ describe("ValidationQueue", () => {
       expect(screen.getByRole("button", { name: "Next page" })).toBeInTheDocument();
     });
   });
+
+  describe("received date", () => {
+    // jest.global-setup.ts runs the tests in UTC, so the date of Blumenau
+    // shows only because the column fixes the time zone.
+    it("shows the date in Blumenau, also for a location sent late at night", async () => {
+      mockedAxios.get.mockResolvedValue({
+        status: 200,
+        data: { payload: [{ ...kitchen, createdAt: "2026-11-13T01:30:00.000Z" }, shelter] },
+      });
+      renderQueue();
+      const table = await screen.findByRole("table");
+
+      expect(within(table).getByRole("columnheader", { name: "Recebido" })).toBeInTheDocument();
+      const kitchenRow = within(table).getByText("Cozinha da Praça").closest("tr") as HTMLElement;
+      expect(within(kitchenRow).getByText("12/11/2026")).toBeInTheDocument();
+    });
+
+    it("shows no date for a location sent before the API stored it", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen, shelter] } });
+      renderQueue();
+      const table = await screen.findByRole("table");
+
+      const shelterRow = within(table).getByText("Abrigo São João").closest("tr") as HTMLElement;
+      expect(within(shelterRow).getByText("Sem data")).toBeInTheDocument();
+    });
+  });
 });

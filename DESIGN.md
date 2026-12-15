@@ -51,12 +51,13 @@ Tailwind class. Do not write a hex value in a component.
 | Component | Rule |
 |---|---|
 | Auth shell | `src/components/Auth/AuthShell.tsx`. Brand panel and card from `lg`; top bar and no card below `lg`. |
-| Admin header | `src/components/Admin/AdminHeader.tsx`. 64 px. Logo, "Admin" badge, "Fila de validação" and "Novo administrador" from `md`, language switcher, "Sair". The logo shows only the mark below `sm`, the small logo from `sm` and the large logo from `lg`. The language switcher is compact below `lg`. So the row fits from 320 px. The link of the current screen has `aria-current="page"` and `surface-sunken`. |
+| Admin header | `src/components/Admin/AdminHeader.tsx`. 64 px. Logo, "Admin" badge, "Fila de validação" and "Novo administrador" from `md`, language switcher, the current admin, "Sair". The current admin is the avatar with the initials from `lg` and the name from `xl`: below `lg` the avatar pushes "Sair" out of the row, and at `lg` the name wraps. If `GET /admin-users/me` fails, the header shows no admin. The logo shows only the mark below `sm`, the small logo from `sm` and the large logo from `lg`. The language switcher is compact below `lg`. So the row fits from 320 px. The link of the current screen has `aria-current="page"` and `surface-sunken`. |
 | Sign-out | `src/components/Admin/SignOutButton.tsx`. Secondary button, 40 px high, at the end of the admin header on every width. Below `lg` it shows only the icon, and "Sair" stays as its accessible name. If the session is not removed, the page stays: the icon changes to a warning icon in `status-danger`, the border turns `status-danger`, the name becomes "Tentar de novo" (visible from `lg`), the `title` and an alert say "Não foi possível sair.". After a sign-out, the other admin tabs with the header also clear the queue and open the sign-in. |
 | Auth card | `surface-raised`, `line` border, `rounded-lg`, 40 px padding. Title 28 px bold, body text in `fg-secondary`. |
 | Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
 | Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |
 | Queue toolbar | `src/components/Queue/QueueToolbar.tsx`. Search of 300 px (full width below `sm`) that ignores case and accents, a native type select that fits the chosen option, the Confortável/Compacta switch from `lg` (the 768 px frame has none), and the pending count. A search or a filter goes back to page 1. The browser keeps the density. |
+| Queue received date | `src/components/Queue/QueueTable.tsx`. "Recebido" column of 150 px from `lg`, as in the 1440 px frame (the 768 px frame has none). The date is `dd/mm/aaaa` in `America/Sao_Paulo`. A location sent before 2026-12-15 has no date in the API and shows "Sem data". |
 | Queue pages | `src/components/Queue/QueuePagination.tsx`. 10 rows a page. The table footer shows "Mostrando 1–10 de N", and the page buttons only when there are 2 pages or more. When nothing matches, a status shows "Nenhum local encontrado" and "Limpar filtros". |
 | Detail panel | Photo (200 px high) or a placeholder, name, type badge, address, contact, coordinates with a map link, the 3 checks of "Antes de aprovar", then "Rejeitar" and "Aprovar". The photo loads only from an upload key (`locations/<uuid>.jpg`, `.png` or `.webp`) under `NEXT_PUBLIC_S3_PUBLIC_BASE_URL`, the rule of the API. |
 | Reject dialog | Modal dialog. Title "Rejeitar este local?", the name of the location, "Cancelar" and "Rejeitar local". The delete cannot be undone. |
@@ -122,17 +123,19 @@ Tailwind class. Do not write a hex value in a component.
 Write only facts that the code, the API or the SOT confirms. The design file
 shows data that the API does not store. The code leaves it out:
 
-- the "Recebido" date column and "Enviado por <name> em <date>": the
-  `PendingLocations` table has no date and no author;
-- the administrator name and avatar in the header: the admin app has no
-  endpoint for the current administrator;
+- "Enviado por <name>": the `PendingLocations` table has no author. Storing
+  the name of the sender is new personal data, and the owner decides it;
+- a photo in the admin avatar: `AdminUser` has no photo, so the avatar shows
+  the initials;
 - "Blumenau / SC" in the address and in the brand panel footer;
 - "o link chega em alguns minutos" on the e-mail sent screen: nothing measures
   the delivery time;
 - "Tudo validado hoje" in the empty queue: an empty queue does not prove that
   a location arrived today.
 
-The owner approved the queue toolbar on 2026-12-15: search, the type filter,
+The "Recebido" column and the admin name exist since 2026-12-15: the API
+stores `PendingLocations.createdAt` and has `GET /admin-users/me`
+(community-cares-server PR #41). The owner approved the queue toolbar on 2026-12-15: search, the type filter,
 the density switch and pagination exist since then. The search finds the name
 or the address, not the district: the API has no district field. "Sair"
 exists since 2026-12-11: the owner
