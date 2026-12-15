@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { AuthHeader } from "@/components/Auth/AuthShell";
 import { TextField } from "@/components/Auth/TextField";
@@ -27,6 +27,7 @@ export default function SignInFormComponent() {
   });
 
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
 
   const signInMutation = useMutation({
@@ -46,7 +47,11 @@ export default function SignInFormComponent() {
     // The mutation holds the password in its variables. gcTime 0 and the reset
     // after each request drop it from the cache.
     gcTime: 0,
+    // An expired session does not pass through "Sair", so the cache can still
+    // hold the name of the admin before. The header keeps that name for good
+    // (staleTime Infinity) and would show it to the new admin.
     onSuccess: () => {
+      queryClient.removeQueries();
       router.push("/validate");
     },
     // No console.error here: the axios error holds the request body, and the
