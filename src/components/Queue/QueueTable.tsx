@@ -1,5 +1,5 @@
 import { Check, Eye, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import * as interfaces from "@/types/interfaces";
 import { TypeBadge } from "./TypeBadge";
@@ -10,6 +10,17 @@ const iconButton =
 // The approve and reject buttons use aria-disabled, not disabled: a disabled
 // button drops the keyboard focus to the page body while the request runs.
 const headCell = "h-11 px-4 text-left font-sans text-[11px] font-bold tracking-[0.8px] text-fg-secondary";
+
+// The column shows the date in Blumenau. Without a fixed time zone,
+// a location sent at 22:00 shows the next day in a browser set to UTC.
+function receivedDate(iso: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "America/Sao_Paulo",
+  }).format(new Date(iso));
+}
 
 type Props = {
   locations: interfaces.PendingLocationsProps[];
@@ -24,6 +35,7 @@ type Props = {
 
 export function QueueTable({ locations, selectedId, busy, onView, onApprove, onReject, compact = false, footer }: Props) {
   const t = useTranslations("Queue");
+  const locale = useLocale();
   const cellY = compact ? "py-1" : "py-3";
   return (
     <div className="overflow-hidden rounded-md border border-line bg-surface-raised">
@@ -36,6 +48,9 @@ export function QueueTable({ locations, selectedId, busy, onView, onApprove, onR
             </th>
             <th scope="col" className={`${headCell} hidden w-[210px] md:table-cell`}>
               {t("columns.type")}
+            </th>
+            <th scope="col" className={`${headCell} hidden w-[150px] lg:table-cell`}>
+              {t("columns.received")}
             </th>
             <th scope="col" className={`${headCell} w-[76px] text-right sm:w-[160px]`}>
               {t("columns.actions")}
@@ -59,6 +74,14 @@ export function QueueTable({ locations, selectedId, busy, onView, onApprove, onR
                 </td>
                 <td className={`hidden px-4 ${cellY} md:table-cell`}>
                   <TypeBadge type={location.type} />
+                </td>
+                <td className={`hidden px-4 ${cellY} font-sans text-caption text-fg lg:table-cell`}>
+                  {/* Locations sent before the API stored the date have none. */}
+                  {location.createdAt ? (
+                    receivedDate(location.createdAt, locale)
+                  ) : (
+                    <span className="text-fg-secondary">{t("noDate")}</span>
+                  )}
                 </td>
                 <td className={`px-3 ${cellY}`}>
                   {/* Below sm the row keeps only the view button, and the detail panel holds approve and reject. */}

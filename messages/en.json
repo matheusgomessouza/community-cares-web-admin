@@ -99,7 +99,8 @@
     "newAdmin": "New administrator",
     "signOut": "Sign out",
     "signOutRetry": "Try again",
-    "signOutFailed": "The sign-out failed."
+    "signOutFailed": "The sign-out failed.",
+    "currentAdmin": "Signed-in administrator"
   },
   "Queue": {
     "metaTitle": "Validation queue — Community Cares Admin",
@@ -134,9 +135,11 @@
       "clear": "Clear filters"
     },
     "caption": "Submitted locations that wait for review",
+    "noDate": "No date",
     "columns": {
       "location": "Location",
       "type": "Type",
+      "received": "Received",
       "actions": "Actions"
     },
     "view": "View {name}",

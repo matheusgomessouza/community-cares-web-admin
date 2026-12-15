@@ -8,7 +8,7 @@ type Context = { params: Promise<{ path: string[] }> };
 // Only the calls of the admin pages. Without the list, the route would send
 // the admin token to any path of the API.
 const ROUTES: Record<string, RegExp[]> = {
-  GET: [/^pending-locations$/],
+  GET: [/^pending-locations$/, /^admin-users\/me$/],
   POST: [/^locations$/, /^admin-users$/],
   DELETE: [/^pending-locations\/[1-9]\d*$/],
 };
