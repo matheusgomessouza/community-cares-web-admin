@@ -15,27 +15,33 @@ const ROUTES: Record<string, RegExp[]> = {
 
 const API_TIMEOUT_MS = 20_000;
 
+// The answers of the API already get no-store below. The answers that this
+// route makes itself need it too, or a cache can keep a 401 or a 502.
+function routeError(message: string, status: number) {
+  return NextResponse.json({ message }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
 async function forward(request: NextRequest, { params }: Context) {
   const path = (await params).path.join("/");
   if (!ROUTES[request.method]?.some((route) => route.test(path))) {
-    return NextResponse.json({ message: "Not found." }, { status: 404 });
+    return routeError("Not found.", 404);
   }
 
   // Before, a missing cookie sent "Bearer undefined" to the API.
   const token = readSessionCookie(request.headers.get("cookie"));
   if (!token) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    return routeError("Unauthorized", 401);
   }
 
   // The route sends the body as JSON. A form body of another type does not
   // reach the API with a JSON content type.
   if (request.method === "POST" && !isJsonContentType(request.headers.get("content-type"))) {
-    return NextResponse.json({ message: "Unsupported media type." }, { status: 415 });
+    return routeError("Unsupported media type.", 415);
   }
 
   const api = apiBaseUrl(process.env.NEXT_PUBLIC_API);
   if (!api) {
-    return NextResponse.json({ message: "The API is not available." }, { status: 502 });
+    return routeError("The API is not available.", 502);
   }
 
   const body = request.method === "POST" ? await request.text() : undefined;
@@ -57,14 +63,11 @@ async function forward(request: NextRequest, { params }: Context) {
     });
   } catch (error) {
     const timedOut = error instanceof DOMException && error.name === "TimeoutError";
-    return NextResponse.json(
-      { message: timedOut ? "The API did not answer." : "The API is not available." },
-      { status: timedOut ? 504 : 502 },
-    );
+    return timedOut ? routeError("The API did not answer.", 504) : routeError("The API is not available.", 502);
   }
 
   if (upstream.status >= 300 && upstream.status < 400) {
-    return NextResponse.json({ message: "The API is not available." }, { status: 502 });
+    return routeError("The API is not available.", 502);
   }
 
   const text = await upstream.text();

@@ -21,9 +21,14 @@ import { RejectDialog } from "./RejectDialog";
 
 const DENSITY_KEY = "cc-admin:queue-density";
 
-const fetchPendingLocations = async () => {
+// The route answers 504 after 20 s. A longer limit here lets that answer
+// arrive first, and stops a request that never ends, which kept "Atualizar
+// fila" busy until a reload.
+const QUEUE_TIMEOUT_MS = 25_000;
+
+const fetchPendingLocations = async ({ signal }: { signal?: AbortSignal }) => {
   // The route adds the token from the httpOnly cookie (src/app/api/admin).
-  const response = await axios.get("/api/admin/pending-locations");
+  const response = await axios.get("/api/admin/pending-locations", { signal, timeout: QUEUE_TIMEOUT_MS });
   return response.data.payload as interfaces.PendingLocationsProps[];
 };
 
