@@ -42,7 +42,6 @@ class FakeChannel {
 
 describe("SignOutButton", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
     FakeChannel.open = [];
     (globalThis as { BroadcastChannel?: unknown }).BroadcastChannel = FakeChannel;
   });

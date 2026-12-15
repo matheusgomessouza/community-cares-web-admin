@@ -31,9 +31,6 @@ describe.each([
   ["forgot password", forgotPassword, "ForgotPassword"],
   ["reset password", resetPassword, "ResetPassword"],
 ])("%s page", (_name, page, namespace) => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
 
   it("reads the locale from params for the metadata", async () => {
     await page.generateMetadata({ params: params() });
@@ -49,7 +46,6 @@ describe.each([
 });
 
 it("reads the locale from params for the layout metadata", async () => {
-  jest.clearAllMocks();
   await layout.generateMetadata({ params: params() });
 
   expect(getTranslations).toHaveBeenCalledWith({ locale: "en", namespace: "Metadata" });

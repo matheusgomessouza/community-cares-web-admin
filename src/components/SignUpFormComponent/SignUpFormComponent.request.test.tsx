@@ -35,9 +35,6 @@ function fillAndSubmit() {
 }
 
 describe("SignUpFormComponent request", () => {
-	beforeEach(() => {
-		jest.clearAllMocks();
-	});
 
 	it("sends the form through the admin route and clears it after the account exists", async () => {
 		mockedAxios.post.mockResolvedValue({ status: 201, data: {} });

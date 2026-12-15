@@ -46,7 +46,6 @@ function renderQueue(locale: "pt-BR" | "en" = "pt-BR") {
 
 describe("ValidationQueue", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
     mockedAxios.get.mockReset();
   });
 

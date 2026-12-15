@@ -28,9 +28,6 @@ function submit() {
 }
 
 describe("SignInFormComponent request", () => {
-	beforeEach(() => {
-		jest.clearAllMocks();
-	});
 
 	it("posts the form, so the password never goes in the URL without JS", () => {
 		renderForm();

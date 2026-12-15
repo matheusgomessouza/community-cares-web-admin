@@ -58,7 +58,6 @@ function fillPasswords(first: string, second = first) {
 
 describe("ResetPasswordFormComponent", () => {
 	beforeEach(() => {
-		jest.clearAllMocks();
 		forgetToken();
 		window.sessionStorage.clear();
 		validateAnswer = () => Promise.resolve(valid);
