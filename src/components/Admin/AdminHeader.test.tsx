@@ -5,6 +5,7 @@ import { AdminHeader } from "./AdminHeader";
 
 jest.mock("@/i18n/navigation", () => require("@/i18n/__mocks__/navigation"));
 jest.mock("@/components/Site/LanguageSwitcher", () => ({ LanguageSwitcher: () => null }));
+jest.mock("@/components/Admin/CurrentAdmin", () => ({ CurrentAdmin: () => null }));
 jest.mock("@/components/Admin/SignOutButton", () => ({ SignOutButton: () => <button type="button">Sair</button> }));
 
 describe("AdminHeader", () => {

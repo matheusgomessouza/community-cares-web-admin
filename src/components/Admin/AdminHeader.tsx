@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 
+import { CurrentAdmin } from "@/components/Admin/CurrentAdmin";
 import { SignOutButton } from "@/components/Admin/SignOutButton";
 import { LanguageSwitcher } from "@/components/Site/LanguageSwitcher";
 import { Logo } from "@/components/Site/Logo";
@@ -61,6 +62,7 @@ export function AdminHeader({ current }: Props) {
       <div className="hidden lg:block">
         <LanguageSwitcher />
       </div>
+      <CurrentAdmin />
       <SignOutButton />
     </header>
   );

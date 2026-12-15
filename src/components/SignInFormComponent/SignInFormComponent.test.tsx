@@ -8,6 +8,7 @@ jest.mock("@/i18n/navigation", () => require("@/i18n/__mocks__/navigation"));
 const mockMutate = jest.fn();
 jest.mock("@tanstack/react-query", () => ({
 	useMutation: () => ({ mutate: mockMutate, isPending: false }),
+	useQueryClient: () => ({ removeQueries: jest.fn() }),
 }));
 
 describe("SignInFormComponent", () => {

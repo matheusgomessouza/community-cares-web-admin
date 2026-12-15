@@ -53,6 +53,17 @@ describe("SignInFormComponent request", () => {
 		consoleError.mockRestore();
 	});
 
+	it("drops the data of the session before, so the header asks for the new admin", async () => {
+		mockedAxios.post.mockResolvedValue({ data: { token: "aaa.bbb.ccc" } });
+		renderForm();
+		client.setQueryData(["current-admin"], { name: "Admin Anterior", username: "anterior" });
+
+		submit();
+
+		await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith("/validate"));
+		expect(client.getQueryData(["current-admin"])).toBeUndefined();
+	});
+
 	it("removes the alert when the administrator tries again", async () => {
 		mockedAxios.post.mockRejectedValueOnce({ response: { status: 401 } });
 		mockedAxios.post.mockReturnValueOnce(new Promise(() => {}));
