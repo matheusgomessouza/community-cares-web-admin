@@ -130,7 +130,7 @@ export default function SignUpFormComponent() {
         {sessionEnded && (
           <p role="alert" className="font-sans text-small text-fg">
             {t("errorSession")}{" "}
-            <Link href="/" className={textLinkClasses}>
+            <Link href={{ pathname: "/", query: { next: "/admins/new" } }} className={textLinkClasses}>
               {t("signIn")}
             </Link>
           </p>

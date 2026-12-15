@@ -15,6 +15,15 @@ import { buttonClasses } from "@/components/Site/buttonClasses";
 import { Link, useRouter } from "@/i18n/navigation";
 import * as interfaces from "@/types/interfaces";
 
+// Only these pages can follow the sign-in. Any other value of ?next goes to
+// the queue, so a link cannot send the admin to another site.
+const NEXT_PAGES = new Set(["/validate", "/admins/new"]);
+
+function pageAfterSignIn() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && NEXT_PAGES.has(next) ? next : "/validate";
+}
+
 export default function SignInFormComponent() {
   const t = useTranslations("SignIn");
   const tv = useTranslations("Validation");
@@ -52,7 +61,7 @@ export default function SignInFormComponent() {
     // (staleTime Infinity) and would show it to the new admin.
     onSuccess: () => {
       queryClient.removeQueries();
-      router.push("/validate");
+      router.push(pageAfterSignIn());
     },
     // No console.error here: the axios error holds the request body, and the
     // body holds the password.

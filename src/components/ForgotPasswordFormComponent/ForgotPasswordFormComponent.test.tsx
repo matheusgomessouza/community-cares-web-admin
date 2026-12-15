@@ -31,9 +31,6 @@ function submit(email: string) {
 }
 
 describe("ForgotPasswordFormComponent", () => {
-	beforeEach(() => {
-		jest.clearAllMocks();
-	});
 
 	it("posts the form and sends 1 request while the first one waits", async () => {
 		mockedAxios.post.mockReturnValue(new Promise(() => {}));

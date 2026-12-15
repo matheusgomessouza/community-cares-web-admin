@@ -28,9 +28,6 @@ function submit() {
 }
 
 describe("SignInFormComponent request", () => {
-	beforeEach(() => {
-		jest.clearAllMocks();
-	});
 
 	it("posts the form, so the password never goes in the URL without JS", () => {
 		renderForm();
@@ -62,6 +59,27 @@ describe("SignInFormComponent request", () => {
 
 		await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith("/validate"));
 		expect(client.getQueryData(["current-admin"])).toBeUndefined();
+	});
+
+	describe("page after the sign-in", () => {
+		afterEach(() => window.history.replaceState(null, "", "/"));
+
+		it.each([
+			["/?next=/admins/new", "/admins/new"],
+			["/?next=/validate", "/validate"],
+			["/?next=https://example.com", "/validate"],
+			["/?next=//example.com/admins/new", "/validate"],
+			["/?next=/admins/new/../../x", "/validate"],
+			["/", "/validate"],
+		])("goes from %s to %s", async (url, page) => {
+			window.history.replaceState(null, "", url);
+			mockedAxios.post.mockResolvedValue({ data: { token: "aaa.bbb.ccc" } });
+			renderForm();
+
+			submit();
+
+			await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith(page));
+		});
 	});
 
 	it("removes the alert when the administrator tries again", async () => {
