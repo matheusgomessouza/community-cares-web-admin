@@ -101,6 +101,7 @@ export default function SignUpFormComponent() {
           type="password"
           autoComplete="new-password"
           label={t("password")}
+          hint={t("passwordHint")}
           error={message(errors.password?.message)}
           {...register("password")}
         />

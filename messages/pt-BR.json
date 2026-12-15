@@ -46,6 +46,7 @@
     "usernameHint": "Você usa o usuário para entrar.",
     "email": "E-mail",
     "emailHint": "Usamos o e-mail para trocar a senha.",
+    "passwordHint": "Use de 8 a 128 caracteres.",
     "password": "Senha",
     "confirmPassword": "Confirmar senha",
     "submit": "Criar conta",
