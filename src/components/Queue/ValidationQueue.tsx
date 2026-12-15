@@ -11,10 +11,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { buttonClasses } from "@/components/Site/buttonClasses";
 import * as interfaces from "@/types/interfaces";
 import { DetailPanel } from "./DetailPanel";
-import { QueueEmpty, QueueError, QueueSessionEnded, QueueSkeleton } from "./QueueStates";
+import { QueueEmpty, QueueError, QueueNoMatch, QueueSessionEnded, QueueSkeleton } from "./QueueStates";
 
+import { QueuePagination } from "./QueuePagination";
 import { QueueTable } from "./QueueTable";
+import { QueueToolbar, type Density } from "./QueueToolbar";
+import { PAGE_SIZE, filterLocations, pageCount, type TypeFilter } from "./queueFilter";
 import { RejectDialog } from "./RejectDialog";
+
+const DENSITY_KEY = "cc-admin:queue-density";
 
 const fetchPendingLocations = async () => {
   // The route adds the token from the httpOnly cookie (src/app/api/admin).
@@ -36,6 +41,10 @@ export default function ValidationQueue() {
   const [rejecting, setRejecting] = useState<interfaces.PendingLocationsProps | null>(null);
   const [focusPanel, setFocusPanel] = useState(0);
   const [mutationSessionEnded, setMutationSessionEnded] = useState(false);
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [page, setPage] = useState(1);
+  const [density, setDensity] = useState<Density>("comfortable");
   const panelHeadingRef = useRef<HTMLHeadingElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const rejectTriggerRef = useRef<HTMLElement | null>(null);
@@ -112,8 +121,27 @@ export default function ValidationQueue() {
     if (focusPanel) panelHeadingRef.current?.focus();
   }, [focusPanel]);
 
+  // The server render has no localStorage, so the saved density comes after
+  // the first render. Storage can throw in a private window: the default stays.
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(DENSITY_KEY) === "compact") setDensity("compact");
+    } catch {}
+  }, []);
+
+  function changeDensity(value: Density) {
+    setDensity(value);
+    try {
+      window.localStorage.setItem(DENSITY_KEY, value);
+    } catch {}
+  }
+
   const busy = approveMutation.isPending || deleteMutation.isPending;
-  const selected = locations.find((location) => location.id === selectedId) ?? locations[0];
+  const filtered = filterLocations(locations, search, typeFilter);
+  // An approval or a rejection can empty the last page, so the page shrinks with the list.
+  const currentPage = Math.min(page, pageCount(filtered.length));
+  const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const selected = visible.find((location) => location.id === selectedId) ?? visible[0];
   const refreshing = isFetching && !isLoading;
 
   let body = t("body", { count: locations.length });
@@ -181,34 +209,60 @@ export default function ValidationQueue() {
         <QueueSkeleton />
       ) : isError ? (
         <QueueError onRetry={refresh} />
-      ) : locations.length === 0 || !selected ? (
+      ) : locations.length === 0 ? (
         <QueueEmpty onRefresh={refresh} refreshing={refreshing} />
       ) : (
         <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
           <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <p className="text-right font-sans text-[13px] font-semibold text-fg-secondary">
-              {t("count", { count: locations.length })}
-            </p>
-            <QueueTable
-              locations={locations}
-              selectedId={selected.id}
-              busy={busy}
-              onView={(id) => {
-                setSelectedId(id);
-                setFocusPanel((tick) => tick + 1);
+            <QueueToolbar
+              search={search}
+              type={typeFilter}
+              density={density}
+              count={locations.length}
+              onSearch={(value) => {
+                setSearch(value);
+                setPage(1);
               }}
-              onApprove={(location) => approveMutation.mutate(location)}
-              onReject={openReject}
+              onType={(value) => {
+                setTypeFilter(value);
+                setPage(1);
+              }}
+              onDensity={changeDensity}
             />
+            {!selected ? (
+              <QueueNoMatch
+                onClear={() => {
+                  setSearch("");
+                  setTypeFilter("all");
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <QueueTable
+                locations={visible}
+                compact={density === "compact"}
+                footer={<QueuePagination page={currentPage} total={filtered.length} onPage={setPage} />}
+                selectedId={selected.id}
+                busy={busy}
+                onView={(id) => {
+                  setSelectedId(id);
+                  setFocusPanel((tick) => tick + 1);
+                }}
+                onApprove={(location) => approveMutation.mutate(location)}
+                onReject={openReject}
+              />
+            )}
           </div>
-          <DetailPanel
-            ref={panelHeadingRef}
-            location={selected}
-            busy={busy}
-            approving={approveMutation.isPending && approveMutation.variables?.id === selected.id}
-            onApprove={() => approveMutation.mutate(selected)}
-            onReject={() => openReject(selected)}
-          />
+          {selected && (
+            <DetailPanel
+              ref={panelHeadingRef}
+              location={selected}
+              busy={busy}
+              approving={approveMutation.isPending && approveMutation.variables?.id === selected.id}
+              onApprove={() => approveMutation.mutate(selected)}
+              onReject={() => openReject(selected)}
+            />
+          )}
         </div>
       )}
 

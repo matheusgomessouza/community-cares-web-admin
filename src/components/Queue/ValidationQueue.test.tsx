@@ -331,4 +331,128 @@ describe("ValidationQueue", () => {
 
     expect((await screen.findAllByText("Restaurante popular")).length).toBeGreaterThan(0);
   });
+
+  describe("toolbar and pages", () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      ...shelter,
+      id: 100 + index,
+      name: `Abrigo ${String(index + 1).padStart(2, "0")}`,
+    }));
+
+    beforeEach(() => window.localStorage.clear());
+
+    it("finds a location by name without accents and by address", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen, shelter] } });
+      renderQueue();
+      const search = await screen.findByRole("searchbox", { name: "Buscar por nome ou endereço" });
+
+      fireEvent.change(search, { target: { value: "sao joao" } });
+      expect(screen.getByRole("button", { name: "Ver Abrigo São João" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Ver Cozinha da Praça" })).not.toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Abrigo São João" })).toBeInTheDocument();
+      expect(screen.getByText("Mostrando 1–1 de 1")).toBeInTheDocument();
+
+      fireEvent.change(search, { target: { value: "CAIÇARAS" } });
+      expect(screen.getByRole("button", { name: "Ver Cozinha da Praça" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Ver Abrigo São João" })).not.toBeInTheDocument();
+    });
+
+    it("filters by type and keeps the total count", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen, shelter] } });
+      renderQueue();
+      const filter = await screen.findByRole("combobox", { name: "Filtrar por tipo" });
+      expect(within(filter).getAllByRole("option").map((option) => option.textContent)).toEqual([
+        "Tipo: todos",
+        "Tipo: Cozinha comunitária",
+        "Tipo: Cozinha solidária",
+        "Tipo: Abrigo",
+        "Tipo: Hospital",
+      ]);
+
+      fireEvent.change(filter, { target: { value: "shelter" } });
+      expect(screen.queryByRole("button", { name: "Ver Cozinha da Praça" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Ver Abrigo São João" })).toBeInTheDocument();
+      expect(screen.getByText("2 pendentes")).toBeInTheDocument();
+    });
+
+    it("shows a status with a clear button when nothing matches", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen, shelter] } });
+      renderQueue();
+      fireEvent.change(await screen.findByRole("searchbox"), { target: { value: "hospital central" } });
+
+      const status = screen.getByRole("status");
+      expect(status).toHaveTextContent("Nenhum local encontrado");
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      expect(screen.queryByRole("region")).not.toBeInTheDocument();
+
+      fireEvent.click(within(status).getByRole("button", { name: "Limpar filtros" }));
+      expect(screen.getByRole("searchbox")).toHaveValue("");
+      expect(screen.getByRole("button", { name: "Ver Cozinha da Praça" })).toBeInTheDocument();
+    });
+
+    it("shows 10 rows on a page and moves to the next page", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: many } });
+      renderQueue();
+
+      expect(await screen.findByText("Mostrando 1–10 de 12")).toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: /^Ver / })).toHaveLength(10);
+      expect(screen.getByRole("button", { name: "Página 1" })).toHaveAttribute("aria-current", "page");
+      expect(screen.getByRole("button", { name: "Página anterior" })).toHaveAttribute("aria-disabled", "true");
+
+      fireEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+      expect(screen.getByText("Mostrando 11–12 de 12")).toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: /^Ver / })).toHaveLength(2);
+      expect(screen.getByRole("button", { name: "Página 2" })).toHaveAttribute("aria-current", "page");
+      expect(screen.getByRole("region", { name: "Abrigo 11" })).toBeInTheDocument();
+    });
+
+    it("goes back to the first page when the search changes", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: many } });
+      renderQueue();
+      fireEvent.click(await screen.findByRole("button", { name: "Página 2" }));
+
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "abrigo" } });
+      expect(screen.getByText("Mostrando 1–10 de 12")).toBeInTheDocument();
+    });
+
+    it("moves to the last page that remains after an approval empties a page", async () => {
+      mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: many.slice(0, 11) } });
+      mockedAxios.get.mockResolvedValueOnce({ status: 200, data: { payload: many.slice(0, 10) } });
+      mockedAxios.post.mockResolvedValueOnce({ status: 201 });
+      renderQueue();
+      fireEvent.click(await screen.findByRole("button", { name: "Página 2" }));
+
+      fireEvent.click(screen.getByRole("button", { name: "Aprovar Abrigo 11" }));
+      expect(await screen.findByText("Mostrando 1–10 de 10")).toBeInTheDocument();
+      expect(screen.queryByRole("navigation", { name: "Páginas da fila" })).not.toBeInTheDocument();
+    });
+
+    it("keeps the compact density after a reload", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: [kitchen, shelter] } });
+      const first = renderQueue();
+      const compact = await screen.findByRole("button", { name: "Compacta" });
+      expect(screen.getByRole("button", { name: "Confortável" })).toHaveAttribute("aria-pressed", "true");
+
+      fireEvent.click(compact);
+      expect(compact).toHaveAttribute("aria-pressed", "true");
+      expect(window.localStorage.getItem("cc-admin:queue-density")).toBe("compact");
+      expect(screen.getByRole("button", { name: "Ver Cozinha da Praça" }).closest("td")).toHaveClass("py-1");
+      first.unmount();
+
+      renderQueue();
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Compacta" })).toHaveAttribute("aria-pressed", "true"),
+      );
+    });
+
+    it("shows the English toolbar", async () => {
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { payload: many } });
+      renderQueue("en");
+
+      expect(await screen.findByRole("searchbox", { name: "Search by name or address" })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Filter by type" })).toHaveDisplayValue("Type: all");
+      expect(screen.getByText("Showing 1–10 of 12")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Next page" })).toBeInTheDocument();
+    });
+  });
 });

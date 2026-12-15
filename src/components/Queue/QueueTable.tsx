@@ -18,10 +18,13 @@ type Props = {
   onView: (id: number) => void;
   onApprove: (location: interfaces.PendingLocationsProps) => void;
   onReject: (location: interfaces.PendingLocationsProps) => void;
+  compact?: boolean;
+  footer?: React.ReactNode;
 };
 
-export function QueueTable({ locations, selectedId, busy, onView, onApprove, onReject }: Props) {
+export function QueueTable({ locations, selectedId, busy, onView, onApprove, onReject, compact = false, footer }: Props) {
   const t = useTranslations("Queue");
+  const cellY = compact ? "py-1" : "py-3";
   return (
     <div className="overflow-hidden rounded-md border border-line bg-surface-raised">
       <table className="w-full table-fixed border-collapse">
@@ -47,17 +50,17 @@ export function QueueTable({ locations, selectedId, busy, onView, onApprove, onR
                 key={location.id}
                 className={`border-b border-line last:border-b-0 ${selected ? "bg-surface-brand-tint" : ""}`}
               >
-                <td className="px-4 py-3">
+                <td className={`px-4 ${cellY}`}>
                   <p className="font-sans text-small font-bold text-fg [overflow-wrap:anywhere]">{location.name}</p>
                   <p className="truncate font-sans text-caption text-fg-secondary">{location.address}</p>
                   <div className="mt-1.5 md:hidden">
                     <TypeBadge type={location.type} />
                   </div>
                 </td>
-                <td className="hidden px-4 py-3 md:table-cell">
+                <td className={`hidden px-4 ${cellY} md:table-cell`}>
                   <TypeBadge type={location.type} />
                 </td>
-                <td className="px-3 py-3">
+                <td className={`px-3 ${cellY}`}>
                   {/* Below sm the row keeps only the view button, and the detail panel holds approve and reject. */}
                   <div className="flex justify-end gap-0.5">
                     <button
@@ -94,6 +97,7 @@ export function QueueTable({ locations, selectedId, busy, onView, onApprove, onR
           })}
         </tbody>
       </table>
+      {footer}
     </div>
   );
 }
