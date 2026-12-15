@@ -91,6 +91,7 @@ describe("/api/admin/[...path]", () => {
       const response = await call("POST", "locations", { body: '{"id":1}', contentType });
 
       expect(response.status).toBe(415);
+      expect(response.headers.get("cache-control")).toBe("no-store");
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
@@ -103,8 +104,8 @@ describe("/api/admin/[...path]", () => {
     const response = await call("GET", "pending-locations");
 
     expect(response.status).toBe(502);
-    expect(response.headers.get("content-type")).toBe("application/json");
     expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("content-type")).toBe("application/json");
   });
 
   it("does not follow a redirect of the API", async () => {
@@ -113,6 +114,7 @@ describe("/api/admin/[...path]", () => {
     const response = await call("GET", "pending-locations");
 
     expect(response.status).toBe(502);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "manual" });
   });
@@ -123,6 +125,7 @@ describe("/api/admin/[...path]", () => {
     });
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -132,6 +135,7 @@ describe("/api/admin/[...path]", () => {
     });
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -167,6 +171,7 @@ describe("/api/admin/[...path]", () => {
     const response = await call("GET", "pending-locations", { cookie: "" });
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -186,6 +191,7 @@ describe("/api/admin/[...path]", () => {
     const response = await call(method, path);
 
     expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -195,6 +201,7 @@ describe("/api/admin/[...path]", () => {
     const response = await call("GET", "pending-locations");
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("cache-control")).toBe("no-store");
   });
 
   it("answers 204 without a body", async () => {
@@ -211,6 +218,7 @@ describe("/api/admin/[...path]", () => {
     const response = await call("GET", "pending-locations");
 
     expect(response.status).toBe(504);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
@@ -225,6 +233,7 @@ describe("/api/admin/[...path]", () => {
         const response = await call("GET", "pending-locations");
 
         expect(response.status).toBe(502);
+        expect(response.headers.get("cache-control")).toBe("no-store");
         expect(fetchMock).not.toHaveBeenCalled();
       } finally {
         env.NODE_ENV = nodeEnv;
@@ -238,5 +247,6 @@ describe("/api/admin/[...path]", () => {
     const response = await call("GET", "pending-locations");
 
     expect(response.status).toBe(502);
+    expect(response.headers.get("cache-control")).toBe("no-store");
   });
 });

@@ -86,7 +86,7 @@ describe("SignUpFormComponent request", () => {
 
 		const alert = await screen.findByRole("alert");
 		expect(alert).toHaveTextContent("Sua sessão terminou. Entre de novo para criar a conta.");
-		expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/");
+		expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/?next=%2Fadmins%2Fnew");
 		expect(toast.error).not.toHaveBeenCalled();
 		expect(screen.getByLabelText("Senha")).toHaveValue("senha-da-ana");
 	});

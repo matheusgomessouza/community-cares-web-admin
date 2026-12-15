@@ -64,6 +64,27 @@ describe("SignInFormComponent request", () => {
 		expect(client.getQueryData(["current-admin"])).toBeUndefined();
 	});
 
+	describe("page after the sign-in", () => {
+		afterEach(() => window.history.replaceState(null, "", "/"));
+
+		it.each([
+			["/?next=/admins/new", "/admins/new"],
+			["/?next=/validate", "/validate"],
+			["/?next=https://example.com", "/validate"],
+			["/?next=//example.com/admins/new", "/validate"],
+			["/?next=/admins/new/../../x", "/validate"],
+			["/", "/validate"],
+		])("goes from %s to %s", async (url, page) => {
+			window.history.replaceState(null, "", url);
+			mockedAxios.post.mockResolvedValue({ data: { token: "aaa.bbb.ccc" } });
+			renderForm();
+
+			submit();
+
+			await waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith(page));
+		});
+	});
+
 	it("removes the alert when the administrator tries again", async () => {
 		mockedAxios.post.mockRejectedValueOnce({ response: { status: 401 } });
 		mockedAxios.post.mockReturnValueOnce(new Promise(() => {}));

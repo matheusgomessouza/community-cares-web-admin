@@ -232,7 +232,10 @@ describe("ValidationQueue", () => {
 
     await screen.findAllByText("Abrigo São João");
     // The page sends no token: the route reads it from the httpOnly cookie.
-    expect(mockedAxios.get).toHaveBeenCalledWith("/api/admin/pending-locations");
+    expect(mockedAxios.get).toHaveBeenCalledWith("/api/admin/pending-locations", {
+      signal: expect.any(AbortSignal),
+      timeout: 25_000,
+    });
   });
 
   it.each([401, 403])("asks for a new sign-in when the API answers %s, with no retry", async (status) => {
