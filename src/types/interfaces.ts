@@ -29,7 +29,11 @@ export const SignUpSchema: ZodType<SignUpProps> = z
       .string()
       .min(1, { message: "required" })
       .email({ message: "invalidEmail" }),
-    password: z.string().min(1, { message: "required" }),
+    // The API refuses other lengths (POST /admin-users), as in the reset.
+    password: z
+      .string()
+      .min(8, { message: "passwordMin" })
+      .max(128, { message: "passwordMax" }),
     confirmPassword: z.string().min(1, { message: "required" }),
   })
   .refine((data) => data.confirmPassword === data.password, {
