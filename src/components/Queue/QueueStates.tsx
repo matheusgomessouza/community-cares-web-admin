@@ -1,4 +1,4 @@
-import { CheckCheck, CircleAlert } from "lucide-react";
+import { CheckCheck, CircleAlert, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { buttonClasses } from "@/components/Site/buttonClasses";
@@ -98,6 +98,23 @@ export function QueueSessionEnded() {
           {t("signIn")}
         </Link>
       </div>
+    </div>
+  );
+}
+
+export function QueueNoMatch({ onClear }: { onClear: () => void }) {
+  const t = useTranslations("Queue.noMatch");
+  return (
+    <div
+      role="status"
+      className="flex flex-col items-center gap-2 rounded-md border border-line bg-surface-sunken px-6 py-8 text-center"
+    >
+      <SearchX aria-hidden="true" size={24} className="text-fg-secondary" />
+      <p className="font-sans text-body font-bold text-fg">{t("title")}</p>
+      <p className="font-sans text-caption text-fg-secondary">{t("body")}</p>
+      <button type="button" onClick={onClear} className={buttonClasses("secondary", "md", "mt-2 px-4")}>
+        {t("clear")}
+      </button>
     </div>
   );
 }

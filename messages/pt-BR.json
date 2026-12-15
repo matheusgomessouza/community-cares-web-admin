@@ -112,6 +112,27 @@
     "refresh": "Atualizar fila",
     "refreshing": "Atualizando…",
     "count": "{count, plural, one {# pendente} other {# pendentes}}",
+    "toolbar": {
+      "search": "Buscar por nome ou endereço",
+      "typeLabel": "Filtrar por tipo",
+      "typeAll": "Tipo: todos",
+      "typeOption": "Tipo: {type}",
+      "density": "Densidade da tabela",
+      "comfortable": "Confortável",
+      "compact": "Compacta"
+    },
+    "pagination": {
+      "label": "Páginas da fila",
+      "showing": "Mostrando {from}–{to} de {total}",
+      "previous": "Página anterior",
+      "next": "Próxima página",
+      "page": "Página {page}"
+    },
+    "noMatch": {
+      "title": "Nenhum local encontrado",
+      "body": "Mude a busca ou o filtro de tipo.",
+      "clear": "Limpar filtros"
+    },
     "caption": "Locais enviados que esperam análise",
     "columns": {
       "location": "Local",

@@ -112,6 +112,27 @@
     "refresh": "Refresh queue",
     "refreshing": "Refreshing…",
     "count": "{count} pending",
+    "toolbar": {
+      "search": "Search by name or address",
+      "typeLabel": "Filter by type",
+      "typeAll": "Type: all",
+      "typeOption": "Type: {type}",
+      "density": "Table density",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "pagination": {
+      "label": "Queue pages",
+      "showing": "Showing {from}–{to} of {total}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}"
+    },
+    "noMatch": {
+      "title": "No location found",
+      "body": "Change the search or the type filter.",
+      "clear": "Clear filters"
+    },
     "caption": "Submitted locations that wait for review",
     "columns": {
       "location": "Location",

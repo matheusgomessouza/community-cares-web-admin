@@ -56,6 +56,8 @@ Tailwind class. Do not write a hex value in a component.
 | Auth card | `surface-raised`, `line` border, `rounded-lg`, 40 px padding. Title 28 px bold, body text in `fg-secondary`. |
 | Fields | 48 px high, `line-strong` border (3:1 against the surface), label above, hint and error below. |
 | Queue table | Columns: location (name and address), type, actions. The selected row uses `surface-brand-tint`. |
+| Queue toolbar | `src/components/Queue/QueueToolbar.tsx`. Search of 300 px (full width below `sm`) that ignores case and accents, a native type select that fits the chosen option, the Confortável/Compacta switch from `lg` (the 768 px frame has none), and the pending count. A search or a filter goes back to page 1. The browser keeps the density. |
+| Queue pages | `src/components/Queue/QueuePagination.tsx`. 10 rows a page. The table footer shows "Mostrando 1–10 de N", and the page buttons only when there are 2 pages or more. When nothing matches, a status shows "Nenhum local encontrado" and "Limpar filtros". |
 | Detail panel | Photo (200 px high) or a placeholder, name, type badge, address, contact, coordinates with a map link, the 3 checks of "Antes de aprovar", then "Rejeitar" and "Aprovar". The photo loads only from an upload key (`locations/<uuid>.jpg`, `.png` or `.webp`) under `NEXT_PUBLIC_S3_PUBLIC_BASE_URL`, the rule of the API. |
 | Reject dialog | Modal dialog. Title "Rejeitar este local?", the name of the location, "Cancelar" and "Rejeitar local". The delete cannot be undone. |
 | Queue states | `src/components/Queue/QueueStates.tsx`. Loading shows a skeleton of the table and the panel. Empty shows "Nenhum local pendente". Error shows an alert with "Tentar de novo". A 401 or 403 shows "Sua sessão terminou" with an "Entrar" link and no retry, because only a new sign-in fixes it. |
@@ -130,9 +132,10 @@ shows data that the API does not store. The code leaves it out:
 - "Tudo validado hoje" in the empty queue: an empty queue does not prove that
   a location arrived today.
 
-The owner asked for the layout only. These functions of the design file wait
-for a separate decision: search by name or district, the type filter, the
-density switch and pagination. "Sair" exists since 2026-12-11: the owner
+The owner approved the queue toolbar on 2026-12-15: search, the type filter,
+the density switch and pagination exist since then. The search finds the name
+or the address, not the district: the API has no district field. "Sair"
+exists since 2026-12-11: the owner
 ordered the fixes of the Security findings, and the missing sign-out was one
 of them. "Atualizar fila" stays: it only fetches
 the queue again. "Enviar de novo" on the e-mail sent screen only shows the form
