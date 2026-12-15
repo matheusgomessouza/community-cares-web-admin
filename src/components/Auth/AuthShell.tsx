@@ -31,7 +31,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <p className="font-brand text-display-md text-neutral-900">{t("heading")}</p>
           <p className="font-sans text-body text-fg-secondary">{t("body")}</p>
         </div>
-        <p className="font-sans text-caption text-fg-secondary">Community Cares</p>
+        <p className="font-sans text-caption text-fg-secondary">Community Cares · Blumenau / SC</p>
       </aside>
 
       <main id="main-content" className="flex flex-1 flex-col lg:p-8">
