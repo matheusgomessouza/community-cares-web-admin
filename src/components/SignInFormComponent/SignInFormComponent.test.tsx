@@ -32,7 +32,7 @@ describe("SignInFormComponent", () => {
 	});
 
 	it("sends the username and the password", async () => {
-		mockedAxios.post.mockReturnValue(new Promise(() => {}));
+		mockedAxios.post.mockReturnValueOnce(new Promise(() => {}));
 		renderWithIntl(withQueryClient(<SignInFormComponent />), { locale: "en" });
 
 		fireEvent.change(screen.getByLabelText("Username"), { target: { value: "admin" } });
