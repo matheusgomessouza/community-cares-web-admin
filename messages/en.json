@@ -46,6 +46,7 @@
     "usernameHint": "You sign in with the username.",
     "email": "Email",
     "emailHint": "We use the email to reset the password.",
+    "passwordHint": "Use 8 to 128 characters.",
     "password": "Password",
     "confirmPassword": "Confirm password",
     "submit": "Create account",
