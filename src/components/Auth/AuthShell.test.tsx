@@ -28,6 +28,6 @@ describe("AuthShell", () => {
     renderWithIntl(<AuthShell>x</AuthShell>, { locale: "en" });
 
     expect(screen.getByText("Every location checked helps someone get there.")).toBeInTheDocument();
-    expect(screen.queryByText(/Blumenau/)).not.toBeInTheDocument();
+    expect(screen.getByText("Community Cares · Blumenau / SC")).toBeInTheDocument();
   });
 });
