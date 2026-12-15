@@ -6,6 +6,8 @@ const createJestConfig = nextJest({
 
 const config = {
   coverageProvider: 'v8' as const,
+  // Each test starts with empty mock calls, so no file has to clear them by hand.
+  clearMocks: true,
   testEnvironment: 'jsdom',
   globalSetup: '<rootDir>/jest.global-setup.ts',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
